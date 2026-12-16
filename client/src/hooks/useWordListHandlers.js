@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDisclosure, useToast } from "@chakra-ui/react";
 import { getWordByDateType, addWord, updateWord, deleteWord, getLearnedWords, markWordAsUnlearned } from "../services/word";
+import useDebouncedValue from "./useDebouncedValue";
+
+const SEARCH_DEBOUNCE_MS = 350;
 
 function useWordListHandler(dateType, isLearnedWordsPage) {
   const headings = [
@@ -37,6 +40,17 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
   const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(0);
 
+  // arama: istek her tuşta değil, yazma durunca atılır
+  const [search, setSearchValue] = useState("");
+  const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  // Yalnızca en son isteğin yanıtı ekrana yazılır (eski aramanın geç gelen yanıtı yok sayılır).
+  const latestRequestId = useRef(0);
+
+  const setSearch = (value) => {
+    setSearchValue(value);
+    setPageIndex(1);
+  };
+
   const openAddModal = () => {
     setModalType("add");
     onOpen();
@@ -61,27 +75,32 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
   };
 
   const handleGetWords = async () => {
+    const requestId = ++latestRequestId.current;
     try {
       setIsLoading(true);
       setError(false);
-      const res = await getWordByDateType(dateType, pageIndex, pageSize);
-      const words = await res.data.data;
+      const res = await getWordByDateType(dateType, pageIndex, pageSize, debouncedSearch);
+      if (requestId !== latestRequestId.current) return;
+      const words = res.data.data;
       const pagination = res.data.data.pagination;
       setTableData(words);
       setTotalPages(pagination.totalPages);
     } catch(err) {
+      if (requestId !== latestRequestId.current) return;
       console.log("handleGetWords fetch error:", err);
       setError(true);
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestId.current) setIsLoading(false);
     }
   }
 
   const handleGetLearnedWords = async () => {
+    const requestId = ++latestRequestId.current;
     try {
       setIsLoading(true);
       setError(false);
-      const res = await getLearnedWords(pageIndex, pageSize, selectedDate.from.toISOString(), selectedDate.to.toISOString());
+      const res = await getLearnedWords(pageIndex, pageSize, selectedDate.from.toISOString(), selectedDate.to.toISOString(), debouncedSearch);
+      if (requestId !== latestRequestId.current) return;
       const data = res.data.data;
       const pagination = res.data.data.pagination;
       setTableData({
@@ -91,10 +110,11 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
       setDailyLearnedWordsData(data.dailyCounts)
       setTotalPages(pagination.totalPages);
     } catch (err) {
+      if (requestId !== latestRequestId.current) return;
       console.log("handleGetLearnedWords fetch error:", err);
       setError(true);
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequestId.current) setIsLoading(false);
     }
   }
 
@@ -140,7 +160,7 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
       setIsActionLoading(true);
       const res = await deleteWord(id);
       if(res.data.status === 'success') {
-        close();
+        onClose();
         handleGetWords();
       }
     } catch(err) {
@@ -181,22 +201,17 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
   }
 
   const retry = () => {
-    handleGetWords();
-  }
-
-  useEffect(() => {
-    if(isLearnedWordsPage) {
+    if (isLearnedWordsPage) {
       handleGetLearnedWords();
     } else {
       handleGetWords();
     }
-  }, [pageIndex, pageSize]);
+  }
 
   useEffect(() => {
-    if(isLearnedWordsPage) {
-      handleGetLearnedWords();
-    }
-  }, [selectedDate.from, selectedDate.to]);
+    retry();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageIndex, pageSize, debouncedSearch, selectedDate.from, selectedDate.to]);
 
   return {
     headings,
@@ -222,6 +237,9 @@ function useWordListHandler(dateType, isLearnedWordsPage) {
     totalPages,
     onPageChange,
     retry,
+    search,
+    setSearch,
+    isSearching: debouncedSearch.length > 0,
     dailyLearnedWordsData,
     selectedDate,
     setSelectedDate,

@@ -8,6 +8,18 @@ const SVG_ICONS = {
       fill="currentColor"
     />
   ),
+  search: (
+    <path
+      d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+      fill="currentColor"
+    />
+  ),
+  close: (
+    <path
+      d="m12 10.59 4.95-4.95 1.41 1.41L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.59Z"
+      fill="currentColor"
+    />
+  ),
 };
 
 // Uygulama genelinde tek ikon bileşeni: önce SVG, yoksa icomoon sınıfı.

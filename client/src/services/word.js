@@ -1,10 +1,9 @@
 import { api } from "./api";
 import { ENDPOINTS } from "./constant";
 
-export async function getWords(pageIndex, pageSize) {
+export async function getWords(pageIndex, pageSize, search) {
     const tzOffset = new Date().getTimezoneOffset();
-    const url = ENDPOINTS.WORDS.GETWORDLIST + `?pageIndex=${pageIndex}&pageSize=${pageSize}&tzOffset=${tzOffset}`;
-    return api('GET', url);
+    return api('GET', ENDPOINTS.WORDS.GETWORDLIST, { pageIndex, pageSize, tzOffset, ...(search ? { search } : {}) });
 }
 
 export async function addWord(data) {
@@ -22,10 +21,15 @@ export async function deleteWord(id) {
     return api('DELETE', url);
 }
 
-export async function getWordByDateType(dateType, pageIndex, pageSize) {
+export async function getWordByDateType(dateType, pageIndex, pageSize, search) {
     const tzOffset = new Date().getTimezoneOffset();
-    const url = ENDPOINTS.WORDS.GETWORDLIST + `?dateType=${dateType}&pageIndex=${pageIndex}&pageSize=${pageSize}&tzOffset=${tzOffset}`
-    return api('GET', url);
+    return api('GET', ENDPOINTS.WORDS.GETWORDLIST, {
+        ...(dateType ? { dateType } : {}),
+        pageIndex,
+        pageSize,
+        tzOffset,
+        ...(search ? { search } : {}),
+    });
 }
 
 export async function getDailyLearningWords() {
@@ -43,7 +47,12 @@ export async function markWordAsUnlearned(wordId) {
     return api('POST', url);
 }
 
-export async function getLearnedWords(pageIndex, pageSize, startDate, endDate) {
-    const url = ENDPOINTS.WORDS.GET_LEARNED_WORDS + `?pageIndex=${pageIndex}&pageSize=${pageSize}&startDate=${startDate}&endDate=${endDate}`;
-    return api('GET', url);
+export async function getLearnedWords(pageIndex, pageSize, startDate, endDate, search) {
+    return api('GET', ENDPOINTS.WORDS.GET_LEARNED_WORDS, {
+        pageIndex,
+        pageSize,
+        startDate,
+        endDate,
+        ...(search ? { search } : {}),
+    });
 }

@@ -242,13 +242,15 @@ New passwords must be at least eight characters and include an uppercase letter,
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/words` | List the user's words; supports `pageIndex`, `pageSize`, `dateType`, and `tzOffset` |
+| `GET` | `/words` | List the user's words; supports `pageIndex`, `pageSize`, `dateType`, `tzOffset`, and `search` |
 | `POST` | `/words` | Create a word |
 | `PUT` | `/words/:id` | Update a word |
 | `DELETE` | `/words/:id` | Delete a word |
 | `GET` | `/words/daily-learning` | Get unlearned words up to the user's daily target and record today's session |
 | `POST` | `/words/daily-learning/:id/mark-learned` | Mark a daily word as learned |
-| `GET` | `/words/learned` | List learned words and daily counts; requires `startDate` and `endDate` |
+| `GET` | `/words/learned` | List learned words and daily counts; requires `startDate` and `endDate`, optional `search` (filters the list, not the daily counts) |
+
+`search` is a case-insensitive substring match on the word, its description, and its synonyms (trimmed, max 100 characters).
 | `POST` | `/words/:id/mark-unlearned` | Remove the learned marker |
 
 `dateType` supports `day`, `week`, and `month`. `tzOffset` is the browser's `Date.getTimezoneOffset()` value in minutes and is used to calculate local date boundaries.

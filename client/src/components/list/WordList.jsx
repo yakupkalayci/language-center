@@ -19,6 +19,7 @@ import Pagination from "./Pagination";
 import useAuthStore from "../../store/auth/authStore";
 import { accentMap } from "../../common/constants/accents";
 import { WORD_TYPE_LABELS } from "../../common/constants/wordTypes";
+import AppIcon from "../common/AppIcon";
 
 function SpeakButton({ word, accent, size = "sm" }) {
   return (
@@ -75,7 +76,7 @@ function getEmptyDataMessage(type) {
 }
 
 function WordList(props) {
-  const { type, headings, data, openModal, openDeleteModal, loading, error, pageIndex, totalPages, onPageChange, retry, isLearnedWordsPage } = props;
+  const { type, headings, data, openModal, openDeleteModal, loading, error, pageIndex, totalPages, onPageChange, retry, isLearnedWordsPage, searchQuery, onClearSearch } = props;
 
   const { userData } = useAuthStore();
   const accent = accentMap[userData?.settings?.accentChoice] || "en-US";
@@ -109,6 +110,25 @@ function WordList(props) {
         {retry && (
           <Button size="sm" variant="outline" onClick={retry}>
             Tekrar dene
+          </Button>
+        )}
+      </Flex>
+    );
+  }
+
+  if (data && words.length === 0 && searchQuery) {
+    return (
+      <Flex direction="column" align="center" gap={3} py={10} px={4} textAlign="center" layerStyle="card">
+        <Box layerStyle="iconChip">
+          <AppIcon name="search" size={20} />
+        </Box>
+        <Text fontWeight={700}>“{searchQuery}” ile eşleşen kelime yok</Text>
+        <Text color="ink.500" maxW="340px">
+          Farklı bir yazım dene ya da kelimenin Türkçe anlamıyla ara.
+        </Text>
+        {onClearSearch && (
+          <Button size="sm" variant="outline" onClick={onClearSearch}>
+            Aramayı temizle
           </Button>
         )}
       </Flex>
