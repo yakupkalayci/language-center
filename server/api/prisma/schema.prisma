@@ -58,6 +58,7 @@ model Word {
 
   @@unique([word, userId])
   @@index([userId])
+  @@index([createdAt])
 }
 
 model LearnedWord {
@@ -73,6 +74,7 @@ model LearnedWord {
   @@unique([userId, wordId])
   @@index([userId])
   @@index([wordId])
+  @@index([learnedAt])
 }
 
 model DailySession {
@@ -150,6 +152,7 @@ model Settings {
   userId                     String       @unique
   user                       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   showDailyLearningWordModal Boolean      @default(true)
+  showOnLeaderboard          Boolean      @default(true)
 }
 
 model ContactMessage {

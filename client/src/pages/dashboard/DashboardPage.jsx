@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/card/DashboardCard";
 import useDailywordModalStore from "../../store/modal/dailyWordModalStore";
 import useAuthStore from "../../store/auth/authStore";
+import RankTeaser from "../../components/leaderboard/RankTeaser";
 
 const dashboardCards = [
   { id: 0, type: "day", title: "Günün kelimeleri", link: "/gunun-kelimeleri" },
@@ -85,6 +86,8 @@ function DashboardPage() {
           </Flex>
         </Flex>
       </Box>
+
+      <RankTeaser />
 
       {/* Hızlı erişim */}
       <Grid templateColumns={{ base: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }} gap={{ base: 3, md: 4 }} mb={{ base: 5, md: 6 }}>

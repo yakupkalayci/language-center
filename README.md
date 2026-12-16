@@ -18,6 +18,7 @@ My Language Center is a Turkish-language vocabulary learning platform for collec
 - A daily learning session based on each user's configured word count.
 - Mark-as-learned and mark-as-unlearned workflows.
 - Learned-word history with date filtering and a Recharts activity chart.
+- Weekly and monthly leaderboard (top 20 plus your own rank) rewarding regular adding and reviewing, with an opt-out setting.
 - Browser text-to-speech pronunciation with American (`en-US`) or British (`en-GB`) voice preference.
 - Configurable daily word target and pronunciation accent.
 - Word/description matching game with randomized cards (up to 10 words per round).
@@ -232,7 +233,7 @@ All paths below are relative to `/api`. Unless marked **Public**, an endpoint re
 | `GET` | `/users/me` | User | Return the authenticated user |
 | `PATCH` | `/users/update-profile` | User | Update first name, last name, or email |
 | `PATCH` | `/users/update-password` | User | Validate current password and set a new password |
-| `PUT` | `/users/update-settings` | User | Update `dailyWordCount` and `accentChoice` |
+| `PUT` | `/users/update-settings` | User | Update `dailyWordCount`, `accentChoice`, and `showOnLeaderboard` |
 | `DELETE` | `/users/delete/:userId` | User | Delete a user account |
 
 New passwords must be at least eight characters and include an uppercase letter, lowercase letter, number, and one of `@$!%*?&`.
@@ -264,6 +265,14 @@ A word request uses this shape:
   "extraNotes": "Optional note"
 }
 ```
+
+### Leaderboard
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/leaderboard?period=week\|month` | Top 20 users for the last 7 or 30 days (Europe/Istanbul days) plus the caller's own rank |
+
+Score = active days × 10 + words added × 2 + words reviewed × 1, where an active day is any day with a word added or marked as learned, and adds/reviews are capped at 20 per day. Other users are shown only as first name and last-name initial; users with `showOnLeaderboard = false` are hidden from everyone but themselves.
 
 ### Media vocabulary
 
@@ -325,6 +334,7 @@ All primary keys are Prisma CUID strings. User-owned relations and word-learning
 | `/kelime-listesi` | User | Complete word list |
 | `/ogrenilen-kelimeler` | User | Learned history and chart |
 | `/kelime-oyunlari` | User | Matching game |
+| `/siralama` | User | Leaderboard |
 | `/film-dizi-video-kelimeleri` | User | Media collections |
 | `/media/:id` | User | Media collection details |
 | `/ayarlar` | User | Daily target and accent settings |

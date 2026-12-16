@@ -450,7 +450,7 @@ router.get('/me', auth.authenticate(), async (req, res) => {
 router.put("/update-settings", limiter(), auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const { dailyWordCount, accentChoice } = req.body;
+    const { dailyWordCount, accentChoice, showOnLeaderboard } = req.body;
 
     const updatedUser = await prisma.user.update({
       where: { id: userId },
@@ -458,7 +458,8 @@ router.put("/update-settings", limiter(), auth.authenticate(), async (req, res) 
         settings: {
           update: {
             dailyWordCount,
-            accentChoice
+            accentChoice,
+            ...(typeof showOnLeaderboard === "boolean" ? { showOnLeaderboard } : {})
           }
         }
       },
@@ -467,10 +468,12 @@ router.put("/update-settings", limiter(), auth.authenticate(), async (req, res) 
       }
     });
 
+    const { password, ...safeUser } = updatedUser;
+
     res.json(Response.successResponse({
       title: "Ayarlar Güncellendi",
       message: "Kullanıcı ayarlarınız başarıyla güncellendi.",
-      user: updatedUser
+      user: safeUser
     }));
   } catch (err) {
     const errorResponse = Response.errorResponse(err);

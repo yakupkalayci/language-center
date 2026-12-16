@@ -1,5 +1,6 @@
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Flex, Text } from "@chakra-ui/react";
 import { NavLink } from "react-router-dom";
+import AppIcon from "../../../components/common/AppIcon";
 
 function NavItem({ href, icon, label, onClick }) {
   return (
@@ -18,7 +19,9 @@ function NavItem({ href, icon, label, onClick }) {
           transition="all 0.15s"
           _hover={{ bg: isActive ? "brand.50" : "ink.100", color: isActive ? "brand.700" : "ink.900" }}
         >
-          <Box as="i" className={`icon-${icon}`} fontSize="18px" w="20px" textAlign="center" />
+          <Flex w="20px" justify="center">
+            <AppIcon name={icon} size={18} />
+          </Flex>
           <Text>{label}</Text>
         </Flex>
       )}

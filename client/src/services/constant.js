@@ -16,6 +16,9 @@ export const ENDPOINTS = {
         GET_LEARNED_WORDS: "/words/learned",
         MARK_WORD_AS_UNLEARNED: "/words/:id/mark-unlearned",
     },
+    LEADERBOARD: {
+        GET: "/leaderboard"
+    },
     CONTACT: {
         SUBMIT_CONTACT_FORM: "/contact"
     }

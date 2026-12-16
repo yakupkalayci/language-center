@@ -13,6 +13,7 @@ const MediaDetail = lazy(() => import("../pages/media/MediaDetail"));
 const SettingsPage = lazy(() => import("../pages/settings/SettingsPage"));
 const LearnedWordsPage = lazy(() => import("../pages/learned-words/LearnedWords"));
 const WordGamesPage = lazy(() => import("../pages/word-games/WordGamesPage"));
+const LeaderboardPage = lazy(() => import("../pages/leaderboard/LeaderboardPage"));
 
 export const routes = [
   {
@@ -116,6 +117,14 @@ export const routes = [
     exact: true,
     path: "/kelime-oyunlari",
     component: WordGamesPage,
+    isPrivate: true,
+    defaultLayout: true,
+  },
+  {
+    title: "Sıralama",
+    exact: true,
+    path: "/siralama",
+    component: LeaderboardPage,
     isPrivate: true,
     defaultLayout: true,
   },

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Container, Box, Flex, Heading, Text, Button, useToast } from "@chakra-ui/react";
+import { Container, Box, Flex, Heading, Text, Button, Switch, FormControl, FormLabel, useToast } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
 import useAuthStore from "../../store/auth/authStore";
 import FormItem from "../../components/form-elements/FormItem";
@@ -36,10 +36,11 @@ function SettingsPage() {
     } = useForm({ defaultValues: userData });
 
     const onSubmit = async (data) => {
-        const { dailyWordCount, accentChoice } = data;
+        const { dailyWordCount, accentChoice, showOnLeaderboard } = data;
         const body = {
             dailyWordCount: Number(dailyWordCount),
-            accentChoice
+            accentChoice,
+            showOnLeaderboard: showOnLeaderboard !== false,
         };
         try {
             const response = await updateUserSettings(body);
@@ -69,7 +70,11 @@ function SettingsPage() {
     // effects  
     useEffect(() => {
         if (userData.settings) {
-            reset(userData.settings);
+            reset({
+                ...userData.settings,
+                // Eski kayıtlarda alan yoksa varsayılan olarak görünür.
+                showOnLeaderboard: userData.settings.showOnLeaderboard ?? true,
+            });
         }
     }, [userData, reset]);
 
@@ -145,6 +150,15 @@ function SettingsPage() {
                         errors={errors}
                         validationSchema={FORM_RULES.TEXT}
                     />
+                    <FormControl display="flex" alignItems="flex-start" justifyContent="space-between" gap={4} pt={4} borderTop="1px solid" borderColor="ink.100">
+                        <Box>
+                            <FormLabel htmlFor="showOnLeaderboard" mb={1}>Sıralamada görün</FormLabel>
+                            <Text fontSize="13px" color="ink.500">
+                                Açıkken adın ve soyadının baş harfi Sıralama listesinde diğer kullanıcılara görünür.
+                            </Text>
+                        </Box>
+                        <Switch id="showOnLeaderboard" colorScheme="brand" size="lg" mt={1} {...register("showOnLeaderboard")} />
+                    </FormControl>
                 </Flex>
                 <Button
                     isLoading={isLoading}
