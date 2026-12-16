@@ -83,10 +83,6 @@ function Hero() {
               Nasıl çalışır?
             </Button>
           </Flex>
-
-          <Text mt={4} fontSize="13px" color="ink.500">
-            Kredi kartı gerekmez · Türkçe arayüz
-          </Text>
         </Box>
 
         <PhoneMockup />
