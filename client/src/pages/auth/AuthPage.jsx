@@ -102,7 +102,7 @@ function AuthPage() {
   useEffect(() => {
     // navigate when we have user data (cookie-based auth)
     if (userData && userData.email) {
-      const from = location.state?.from || "/";
+      const from = location.state?.from || "/panel";
       navigate(from, { replace: true });
     }
   }, [userData]);

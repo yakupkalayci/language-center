@@ -5,6 +5,7 @@ import UserMenu from "./UserMenu";
 import { NavSections } from "./Sidebar";
 import { NAV_ITEMS } from "./navItems";
 import useLogout from "./useLogout";
+import AppIcon from "../../../components/common/AppIcon";
 
 function TabButton({ href, icon, label }) {
   return (
@@ -20,7 +21,7 @@ function TabButton({ href, icon, label }) {
             bg={isActive ? "brand.50" : "transparent"}
             transition="all 0.15s"
           >
-            <Box as="i" className={`icon-${icon}`} fontSize="18px" />
+            <AppIcon name={icon} size={18} />
           </Flex>
           <Text fontSize="11px" fontWeight={isActive ? 700 : 600} lineHeight={1}>
             {label}

@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
   { label: "Haftanın kelimeleri", href: "/haftanin-kelimeleri", icon: "calendar-week" },
   { label: "Ayın kelimeleri", href: "/ayin-kelimeleri", icon: "calendar-month" },
   { label: "Öğrendiklerim", short: "İlerleme", href: "/ogrenilen-kelimeler", icon: "leaderboard", tab: true },
+  { label: "Sıralama", href: "/siralama", icon: "trophy" },
   { label: "Kelime oyunları", short: "Oyunlar", href: "/kelime-oyunlari", icon: "videogame", tab: true },
   { label: "Film & dizi kelimeleri", href: "/film-dizi-video-kelimeleri", icon: "video-library" },
 ];
