@@ -32,4 +32,7 @@ COPY --from=builder /app ./
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# Bekleyen veritabanı migration'larını uygula, sonra API'yi başlat.
+# migrate deploy yalnızca henüz uygulanmamış migration'ları çalıştırır; hata
+# verirse API eski şemayla açılmaz, konteyner başarısız olur ve sorun loglarda görünür.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node ./bin/www"]
