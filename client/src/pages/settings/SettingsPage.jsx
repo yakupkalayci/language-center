@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Container, Box, Flex, Text, Button, useToast } from "@chakra-ui/react";
+import { Container, Box, Flex, Heading, Text, Button, useToast } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
 import useAuthStore from "../../store/auth/authStore";
 import FormItem from "../../components/form-elements/FormItem";
@@ -74,23 +74,23 @@ function SettingsPage() {
     }, [userData, reset]);
 
     return (
-        <Container maxW={"70%"}>
+        <Container maxW="720px">
             {/* Genel Ayarlar */}
             <Box
                 as="form"
                 onSubmit={handleSubmit(onSubmit)}
                 marginBottom={6}
             >
-                <Flex flexDirection={"column"} gap={1} marginBottom={4}>
-                    <Text fontSize={24} fontWeight={"bold"}>Genel Ayarlar</Text>
+                <Flex flexDirection={"column"} gap={1} marginBottom={{ base: 5, md: 6 }}>
+                    <Heading as="h1" variant="pageTitle">Ayarlar</Heading>
+                    <Text color="ink.500">Günlük hedefini ve telaffuz aksanını belirle.</Text>
                     {/* <Text>Lorem ipsum dolor sit amet consectetur adipisicing elit. Magnam quisquam atque perspiciatis quibusdam, aperiam, fugiat dicta, repellendus quos in quas praesentium. Nisi fugiat ullam et ex, quasi autem repellat officia.</Text> */}
                 </Flex>
                 <Flex
                     flexDirection={"column"}
                     gap={4}
-                    padding={{ base: "16px", md: "24px" }}
-                    borderRadius="12px"
-                    bgColor="base.white"
+                    padding={{ base: 5, md: 6 }}
+                    layerStyle="card"
                 >
                     <FormItem errors={errors} itemName="dailyWordCount">
                         <Flex
@@ -147,12 +147,13 @@ function SettingsPage() {
                     />
                 </Flex>
                 <Button
-                    disabled={isLoading}
+                    isLoading={isLoading}
                     display={"flex"}
                     variant="primary"
                     type="submit"
-                    mt={"16px"}
+                    mt={5}
                     ms={"auto"}
+                    w={{ base: "100%", sm: "auto" }}
                 >
                     {
                         isLoading ? "Kaydediliyor..." : "Ayarları Kaydet"

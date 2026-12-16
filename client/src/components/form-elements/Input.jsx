@@ -1,55 +1,44 @@
 import { useState } from "react";
-import { Input as ChakraInput, Box } from "@chakra-ui/react";
+import { Input as ChakraInput, InputGroup, InputRightElement, IconButton } from "@chakra-ui/react";
 import Icon from "../common/Icon";
 
 function Input(props) {
-  // destruct props
   const { name, placeholder, register, validationSchema, type, errors, min, customStyles, value, onChange } = props;
 
-  // states
-  const [inputType, setInputType] = useState(type);
-  const [passwordToggleIcon, setPasswordToggleIcon] = useState('eye');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const registration = register?.(name, validationSchema);
-
-  // methods
-  const togglePasswordIcon = () => {
-    setPasswordToggleIcon(prev => prev === 'eye' ? 'eye-closed' : 'eye');
-    setInputType(prev => prev === 'password' ? 'text' : 'password');
-  }
+  const isPassword = type === "password";
 
   return (
-    <Box position="relative">
+    <InputGroup>
       <ChakraInput
         {...registration}
         id={name}
         placeholder={placeholder}
-        type={inputType}
-        padding="24px 24px"
-        _focusVisible={{
-          borderColor: errors?.[name] ? "alert.error" : "unset",
-        }}
-        _autofill={{
-          boxShadow: "0 0 0px 1000px #ffffff inset",
-        }}
+        type={isPassword && isPasswordVisible ? "text" : type}
+        isInvalid={Boolean(errors?.[name])}
+        _autofill={{ boxShadow: "0 0 0px 1000px #ffffff inset" }}
         min={min}
         value={value}
+        pr={isPassword ? 12 : undefined}
         onChange={(e) => {
           registration?.onChange(e);
           onChange?.(e);
         }}
         {...customStyles}
       />
-      {
-        type === 'password' && (
-          <Icon
-            size={16}
-            icon={passwordToggleIcon}
-            style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', userSelect: 'none' }}
-            onClick={() => togglePasswordIcon()}
+      {isPassword && (
+        <InputRightElement h="48px" w="48px">
+          <IconButton
+            size="sm"
+            variant="ghost"
+            aria-label={isPasswordVisible ? "Şifreyi gizle" : "Şifreyi göster"}
+            icon={<Icon size={16} icon={isPasswordVisible ? "eye-closed" : "eye"} />}
+            onClick={() => setIsPasswordVisible((prev) => !prev)}
           />
-        )
-      }
-    </Box>
+        </InputRightElement>
+      )}
+    </InputGroup>
   );
 }
 

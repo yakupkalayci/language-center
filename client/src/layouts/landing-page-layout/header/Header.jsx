@@ -1,131 +1,139 @@
-import { useState } from "react";
-import {
-  Box,
-  Flex,
-  Heading,
-  Text,
-  Button,
-  Image,
-} from "@chakra-ui/react";
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Box, Flex, Button, Text, IconButton } from "@chakra-ui/react";
+import { NavLink, useLocation } from "react-router-dom";
 import { HashLink } from "react-router-hash-link";
+import Logo from "../../../components/brand/Logo";
+import useStartCta from "../../../hooks/useStartCta";
+
+const navLinks = [
+  { href: "/#ozellikler", label: "Özellikler" },
+  { href: "/#nasil-calisir", label: "Nasıl çalışır?" },
+  { href: "/#iletisim", label: "İletişim" },
+];
 
 function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { isLoggedIn, goToStart, goToLogin } = useStartCta();
+  const location = useLocation();
+  const isAuthPage = location.pathname === "/uyelik-islemleri";
 
-  const [isMobileNavActive, setIsMobileNavActive] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const navLinks = [
-    {
-      href: '#specs',
-      label: 'Özellikler'
-    },
-    {
-      href: '#howto',
-      label: 'Nasıl Kullanılır?'
-    },
-    {
-      href: '#contact',
-      label: 'İletişim'
-    },
-  ]
+  useEffect(() => setIsMenuOpen(false), [location.pathname, location.hash]);
 
   return (
     <Box
       as="header"
-      padding={{base: '0 20px', md: "0 40px"}}
-      borderBottomRadius={{base: '20px', md: '0'}}
-      boxShadow={{ base: "0px 2px 4px rgba(0,0,0,0.15)", md: "none" }}
-      
+      position="sticky"
+      top={0}
+      zIndex={1000}
+      bg={isScrolled || isMenuOpen ? "rgba(255,255,255,0.85)" : "transparent"}
+      backdropFilter={isScrolled || isMenuOpen ? "saturate(180%) blur(16px)" : "none"}
+      borderBottom="1px solid"
+      borderColor={isScrolled ? "ink.100" : "transparent"}
+      transition="all 0.2s ease"
     >
       <Flex
+        maxW="1200px"
+        mx="auto"
+        px={{ base: 4, md: 6, lg: 8 }}
+        h={{ base: "64px", md: "72px" }}
         align="center"
-        position="relative"
-        direction={"row"}
-        justifyContent="space-between"
-        paddingTop={{base: '20px', md: "16px"}}
-        paddingBottom="22px"
-        gap={"12px"}
+        justify="space-between"
+        gap={4}
       >
-        <Heading
-          as="h1"
-        >
-          <NavLink to={"/"}>
-            <Image
-              src={"/logo-colored.png"}
-              height={{base: '60px', md: "120px"}}
-            />
-          </NavLink>
-        </Heading>
+        <NavLink to="/" aria-label="My Language Center ana sayfa">
+          <Logo size={34} />
+        </NavLink>
 
-        {/* Desktop Nav */}
-        <Flex
-          gap={6}
-          justifyContent={"center"}
-          alignItems={"center"}
-          position={"fixed"}
-          left={"50%"}
-          transform={"translateX(-50%)"}
-          backgroundColor={"rgba(255, 255, 255, 0.7)"}
-          backdropFilter={"blur(12px)"}
-          padding={"24px"}
-          borderRadius={"20px"}
-          display={{base: 'none', md: 'flex'}}
-          zIndex={1000}
-        >
-          {
-            navLinks.map(link => (
+        {!isAuthPage && (
+          <Flex as="nav" gap={1} display={{ base: "none", md: "flex" }}>
+            {navLinks.map((link) => (
               <HashLink key={link.href} smooth to={link.href}>
-                <Text _hover={{
-                  color: "primary.pink",
-                  fontWeight: 'bold'
-                }}>
+                <Text
+                  px={4}
+                  py={2}
+                  borderRadius="full"
+                  fontWeight={600}
+                  fontSize="15px"
+                  color="ink.600"
+                  _hover={{ color: "ink.900", bg: "ink.100" }}
+                  transition="all 0.15s"
+                >
                   {link.label}
                 </Text>
               </HashLink>
-            ))
-          }
+            ))}
+          </Flex>
+        )}
+
+        <Flex gap={2} align="center" display={{ base: "none", md: "flex" }}>
+          {isLoggedIn ? (
+            <Button variant="primary" onClick={goToStart}>
+              Panele git
+            </Button>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={goToLogin}>
+                Giriş yap
+              </Button>
+              <Button variant="primary" onClick={goToStart}>
+                Ücretsiz başla
+              </Button>
+            </>
+          )}
         </Flex>
 
-        <Box
-          as="i"
-          className="icon-menu-toggle"
-          color="base.black"
-          fontSize="20px"
-          cursor="pointer"
-          _hover={{
-            color: "primary.gray",
-          }}
-          display={{base: 'block', md: 'none'}}
-          onClick={() => setIsMobileNavActive(prev => !prev)}
+        <IconButton
+          display={{ base: "inline-flex", md: "none" }}
+          variant="ghost"
+          aria-label={isMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
+          onClick={() => setIsMenuOpen((prev) => !prev)}
+          icon={<Box as="i" className="icon-menu-toggle" fontSize="18px" />}
         />
-        <Button as="a" href="/panel" display={{base: 'none', md: 'flex'}} variant={"secondary"} borderRadius={"24px"} padding={"14px 22px"} fontWeight={"bold"} textColor={"base.white"} _hover={{opacity: 0.9}}>
-          Uygulamayı Aç
-        </Button>
       </Flex>
 
-      {/* Mobile Nav */}
-      <Flex
-        flexDir={"column"}
+      {/* Mobil menü */}
+      <Box
+        display={{ base: "block", md: "none" }}
         overflow="hidden"
-        gap={4}
-        paddingBottom={isMobileNavActive ? 6 : 0}
-        maxH={isMobileNavActive ? "300px" : "0"}
-        opacity={isMobileNavActive ? 1 : 0}
-        transition="max-height 0.35s ease, opacity 0.25s ease"
+        maxH={isMenuOpen ? "360px" : "0"}
+        opacity={isMenuOpen ? 1 : 0}
+        transition="max-height 0.3s ease, opacity 0.2s ease"
       >
-        {
-          navLinks.map(link => (
-            <HashLink key={link.href} smooth to={link.href}>
-              <Text borderBottom={"0.5px solid"} borderColor={"primary.pink"} paddingBottom={2}>
-                {link.label}
-              </Text>
-            </HashLink>
-          ))
-        }
-        <Button as="a" href="/panel" width={"fit-content"} variant={"secondary"} borderRadius={"24px"} padding={"14px 22px"} fontWeight={"bold"} textColor={"base.white"}>
-          Uygulamayı Aç
-        </Button>
-      </Flex>
+        <Flex direction="column" px={4} pb={5} gap={1}>
+          {!isAuthPage &&
+            navLinks.map((link) => (
+              <HashLink key={link.href} smooth to={link.href}>
+                <Text py={3} px={2} fontWeight={600} borderBottom="1px solid" borderColor="ink.100">
+                  {link.label}
+                </Text>
+              </HashLink>
+            ))}
+          <Flex gap={2} mt={3}>
+            {isLoggedIn ? (
+              <Button variant="primary" flex={1} onClick={goToStart}>
+                Panele git
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" flex={1} onClick={goToLogin}>
+                  Giriş yap
+                </Button>
+                <Button variant="primary" flex={1} onClick={goToStart}>
+                  Ücretsiz başla
+                </Button>
+              </>
+            )}
+          </Flex>
+        </Flex>
+      </Box>
     </Box>
   );
 }

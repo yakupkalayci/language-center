@@ -1,70 +1,117 @@
-import { Container, Grid, GridItem, Button, Text } from "@chakra-ui/react";
+import { Box, Button, Container, Flex, Grid, GridItem, Heading, Text } from "@chakra-ui/react";
+import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/card/DashboardCard";
 import useDailywordModalStore from "../../store/modal/dailyWordModalStore";
+import useAuthStore from "../../store/auth/authStore";
+
+const dashboardCards = [
+  { id: 0, type: "day", title: "Günün kelimeleri", link: "/gunun-kelimeleri" },
+  { id: 1, type: "week", title: "Haftanın kelimeleri", link: "/haftanin-kelimeleri" },
+  { id: 2, type: "month", title: "Ayın kelimeleri", link: "/ayin-kelimeleri" },
+  { id: 3, type: "", title: "Tüm kelimeler", link: "/kelime-listesi" },
+];
+
+const quickActions = [
+  { label: "Eşleştirme oyunu", icon: "videogame", href: "/kelime-oyunlari" },
+  { label: "Öğrendiklerim", icon: "leaderboard", href: "/ogrenilen-kelimeler" },
+  { label: "Film & dizi", icon: "video-library", href: "/film-dizi-video-kelimeleri" },
+  { label: "Ayarlar", icon: "settings", href: "/ayarlar" },
+];
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 6) return "İyi geceler";
+  if (hour < 12) return "Günaydın";
+  if (hour < 18) return "İyi günler";
+  return "İyi akşamlar";
+}
 
 function DashboardPage() {
-  const dashboardCards = [
-    {
-      id: 0,
-      type: "day",
-      title: "Günün Kelimeleri",
-      link: "/gunun-kelimeleri",
-    },
-    {
-      id: 1,
-      type: "week",
-      title: "Haftanın Kelimeleri",
-      link: "/haftanin-kelimeleri",
-    },
-    {
-      id: 2,
-      type: "month",
-      title: "Ayın Kelimeleri",
-      link: "/ayin-kelimeleri",
-    },
-    {
-      id: 3,
-      type: "",
-      title: "Tüm Kelimeler",
-      link: "/kelime-listesi",
-    },
-    // {
-    //   id: 3,
-    //   type: "video",
-    //   title: "Film Dizi Video Kelimeleri",
-    //   link: "/film-dizi-video-kelimeleri",
-    // },
-  ];
-
-  const {open} = useDailywordModalStore();
+  const { open } = useDailywordModalStore();
+  const { userData } = useAuthStore();
+  const navigate = useNavigate();
+  const dailyCount = userData?.settings?.dailyWordCount;
+  const today = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <Container>
-      <Button
-        variant={"secondary"}
-        marginBottom={4}
-        marginLeft={"auto"}
-        display={"flex"}
-        paddingBlock={2}
-        height={{ base: "unset"}}
-        onClick={() => open()}
+      <Box mb={{ base: 5, md: 8 }}>
+        <Text color="ink.500" fontSize="14px" fontWeight={600} textTransform="capitalize">
+          {today}
+        </Text>
+        <Heading as="h1" variant="pageTitle" mt={1}>
+          {getGreeting()}
+          {userData?.firstName ? `, ${userData.firstName}` : ""} 👋
+        </Heading>
+      </Box>
+
+      {/* Günlük çalışma kartı */}
+      <Box
+        position="relative"
+        overflow="hidden"
+        borderRadius="24px"
+        bgGradient="linear(135deg, brand.700 0%, brand.500 70%, accent.400 140%)"
+        color="white"
+        p={{ base: 6, md: 8 }}
+        mb={{ base: 5, md: 6 }}
       >
-        <Text sx={{textWrap: "auto"}}>Bugün Öğreneceğim Kelimeleri Göster</Text>
-      </Button>
-      <Grid
-        templateColumns="repeat(24, 1fr)"
-        columnGap={{ base: "0", md: "16px" }}
-        rowGap="16px"
-      >
-        {dashboardCards.map((card) => (
-          <GridItem
-            key={card.id}
-            colSpan={
-              card.type === "day" || card.type === "week"
-                ? { base: "24", md: "12" }
-                : "24"
-            }
+        <Box position="absolute" right="-40px" top="-40px" w="180px" h="180px" borderRadius="full" bg="whiteAlpha.100" />
+        <Box position="absolute" right="60px" bottom="-60px" w="140px" h="140px" borderRadius="full" bg="whiteAlpha.100" />
+        <Flex position="relative" direction={{ base: "column", md: "row" }} justify="space-between" align={{ md: "center" }} gap={6}>
+          <Box>
+            <Text fontSize="13px" fontWeight={700} letterSpacing="0.06em" textTransform="uppercase" color="brand.100">
+              Bugünün tekrarı
+            </Text>
+            <Heading as="h2" color="white" fontSize={{ base: "24px", md: "28px" }} mt={2}>
+              {dailyCount ? `${dailyCount} kelime seni bekliyor` : "Bugünün kelimeleri hazır"}
+            </Heading>
+            <Text mt={2} color="brand.100" maxW="440px">
+              Birkaç dakikalık tekrarla kelimeleri kalıcı hafızana taşı.
+            </Text>
+          </Box>
+          <Flex gap={3} direction={{ base: "column", sm: "row" }}>
+            <Button variant="light" size="lg" onClick={() => open()}>
+              Tekrara başla
+            </Button>
+            <Button
+              size="lg"
+              bg="whiteAlpha.200"
+              color="white"
+              _hover={{ bg: "whiteAlpha.300" }}
+              onClick={() => navigate("/gunun-kelimeleri")}
+            >
+              Kelime ekle
+            </Button>
+          </Flex>
+        </Flex>
+      </Box>
+
+      {/* Hızlı erişim */}
+      <Grid templateColumns={{ base: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }} gap={{ base: 3, md: 4 }} mb={{ base: 5, md: 6 }}>
+        {quickActions.map((action) => (
+          <Flex
+            key={action.href}
+            as="button"
+            layerStyle="cardInteractive"
+            align="center"
+            gap={3}
+            p={4}
+            textAlign="left"
+            onClick={() => navigate(action.href)}
           >
+            <Box layerStyle="iconChip" w="40px" h="40px" borderRadius="12px">
+              <Box as="i" className={`icon-${action.icon}`} fontSize="18px" />
+            </Box>
+            <Text fontWeight={700} fontSize="14px">
+              {action.label}
+            </Text>
+          </Flex>
+        ))}
+      </Grid>
+
+      <Grid templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }} gap={{ base: 4, md: 6 }}>
+        {dashboardCards.map((card) => (
+          <GridItem key={card.id}>
             <DashboardCard cardInfo={card} />
           </GridItem>
         ))}

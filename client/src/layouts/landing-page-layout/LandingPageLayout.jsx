@@ -1,22 +1,12 @@
 import { Box, Flex } from "@chakra-ui/react";
 import Header from "./header/Header";
 import Footer from "../footer/Footer";
-import { useLocation } from "react-router";
 
 function LandingPageLayout({ children }) {
-  const location = useLocation();
-  const isAuthPageActive = location.pathname === "/uyelik-islemleri";
-
   return (
-    <Flex flexDirection="column" justifyContent="space-between" minH="100vh" position={"relative"}>
+    <Flex direction="column" minH="100vh" bg="white">
       <Header />
-      <Box
-        as="main"
-        flex="1 0 auto"
-        display={isAuthPageActive ? "flex" : "block"}
-        justifyContent="center"
-        alignItems="center"
-      >
+      <Box as="main" flex="1 0 auto">
         {children}
       </Box>
       <Footer />

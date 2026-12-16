@@ -77,7 +77,7 @@ function MediaModal({ type, isOpen, onClose, onSave, editingMedia, deletingMedia
               <Button onClick={onClose}>Vazgeç</Button>
               {
                 type === 'delete' ? (
-                  <Button variant="primary" type="button" onClick={handleDeleteMedia}>Sil</Button>
+                  <Button variant="danger" type="button" onClick={handleDeleteMedia}>Sil</Button>
                 ) : (
                   <Button variant="primary" type="submit">Kaydet</Button>
                 )

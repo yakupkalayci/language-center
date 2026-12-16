@@ -13,17 +13,21 @@ function WordCard({
   const isCompleted = completedCards?.includes(id);
   return (
     <Box
+      as="button"
+      w="100%"
       border="2px solid"
-      borderColor={isActive ? "red" : isCompleted ? "green" : "black"}
+      borderColor={isActive ? "brand.500" : isCompleted ? "success.500" : "ink.200"}
       textAlign="center"
-      padding={{ base: "8px", md: "12px 48px" }}
-      cursor="pointer"
-      borderRadius="8px"
-      bgColor={isCompleted ? "green" : "transparet"}
-      color={isCompleted ? "white" : "black"}
-      transform={isActive ? "translateY(-5px)" : "unset"}
-      transition="all 0.3s ease"
-      fontWeight="800"
+      padding={{ base: "10px 8px", md: "12px 16px" }}
+      cursor={isCompleted ? "default" : "pointer"}
+      borderRadius="14px"
+      bgColor={isCompleted ? "success.50" : isActive ? "brand.50" : "white"}
+      color={isCompleted ? "success.600" : "ink.900"}
+      boxShadow={isActive ? "raised" : "card"}
+      transform={isActive ? "translateY(-3px)" : "unset"}
+      transition="all 0.2s ease"
+      fontWeight="700"
+      wordBreak="break-word"
       onClick={() =>
         type === "word" ? handleCardClick(id, desc) : handleCardClick(id, text)
       }

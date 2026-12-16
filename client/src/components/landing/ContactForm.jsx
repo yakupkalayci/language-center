@@ -1,126 +1,80 @@
-import { Box, Button, useToast, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, SimpleGrid, Textarea, FormControl, FormErrorMessage, useToast } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
-import FormItem from '../form-elements/FormItem';
-import Input from '../form-elements/Input';
+import FormItem from "../form-elements/FormItem";
+import Input from "../form-elements/Input";
+import SectionHeading from "./SectionHeading";
 import { FORM_RULES } from "../../common/constants/form/formRules";
-import { submitContactForm } from '../../services/contact';
+import { submitContactForm } from "../../services/contact";
 
 function ContactForm() {
+  const toast = useToast();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm();
 
-    const toast = useToast();
+  const onSubmit = async (data) => {
+    try {
+      const response = await submitContactForm(data);
+      const res = response.data;
+      if (res.status !== "success") {
+        const error = new Error(res.error?.description || "Bir hata oluştu.");
+        error.title = res.error?.title;
+        throw error;
+      }
+      toast({
+        title: "Mesajın bize ulaştı",
+        description: "En kısa sürede sana geri dönüş yapacağız.",
+        status: "success",
+      });
+      reset();
+    } catch (err) {
+      toast({
+        title: err.title || err.response?.data?.error?.title || "Hata",
+        description: err.response?.data?.error?.description || err.message || "Bir hata oluştu.",
+        status: "error",
+      });
+    }
+  };
 
-    const handleSubmitForm = async (data) => {
-        try {
-            const response = await submitContactForm(data);
-            const res = await response.data;
-            if (res.status === 'success') {
-                delete data.password;
-            } else if (res.status === 'error') {
-                const error = new Error(res.error.description);
-                error.title = res.error.title;
-                error.message = res.error.description;
-                throw error;
-            }
-        } catch (err) {
-            console.log("Handle register error:", err);
-            throw err;
-        }
-    };
-
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm();
-
-    const onSubmit = async (data) => {
-        try {
-            await toast.promise(handleSubmitForm(data), {
-                loading: { title: "Yükleniyor.." },
-                success: (res) => ({
-                    title: "Başarılı",
-                    description: "Mesajınız başarıyla gönderildi. En kısa sürede size geri dönüş yapacağız.",
-                }),
-                error: (err) => ({
-                    title: err.title || "Hata",
-                    description: err.message || "Bir hata oluştu.",
-                }),
-            });
-            reset();
-        } catch (err) {
-            console.log("onsubmit fetch error:", err);
-            toast({
-                title: err.title || "Hata",
-                description: err.message || "Bir hata oluştu.",
-                status: "error",
-                duration: 5000,
-                isClosable: true,
-            });
-        }
-    };
-
-    return (
-        <Box as="form" onSubmit={handleSubmit(onSubmit)} noValidate id='contact' marginTop={{ base: '22px', md: '40px' }}
-            paddingTop={{ base: '22px', md: '40px' }}>
-            <Text fontSize={{ base: '18px', md: "36px" }} fontWeight={600} marginBottom={"20px"} textAlign={"center"}>Bize ulaşın</Text>
-            <Text fontSize={{ base: '14px', md: "18px" }} marginBottom={"40px"} textAlign={"center"}>Her türlü görüş, öneri ve şikayetleriniz için bizimle iletişime geçebilirsiniz.</Text>
-            <Box w={{base: '100%', md: '70%'}} margin={"0 auto"}>
-                <FormItem errors={errors} itemName="name">
-                    <Input
-                        name="name"
-                        type="name"
-                        placeholder="Ad soyad"
-                        register={register}
-                        validationSchema={FORM_RULES.TEXT}
-                        errors={errors}
-                    />
-                </FormItem>
-                <FormItem errors={errors} itemName="email">
-                    <Input
-                        name="email"
-                        type="email"
-                        placeholder="E-posta Adresi"
-                        register={register}
-                        validationSchema={FORM_RULES.EMAIL}
-                        errors={errors}
-                    />
-                </FormItem>
-                <FormItem errors={errors} itemName="subject">
-                    <Input
-                        name="subject"
-                        type="subject"
-                        placeholder="Konu"
-                        register={register}
-                    />
-                </FormItem>
-                <FormItem errors={errors} itemName="message">
-                    <Input
-                        name="message"
-                        type="message"
-                        placeholder="Mesajınız"
-                        register={register}
-                        validationSchema={FORM_RULES.TEXT}
-                        errors={errors}
-                    />
-                </FormItem>
-                <Button
-                    type='submit'
-                    variant={"primary"} 
-                    borderRadius={"24px"} 
-                    padding={"14px 22px"} 
-                    fontWeight={"bold"} 
-                    textColor={"base.white"} 
-                    marginInline={"auto"}
-                    marginTop={"24px"}
-                    display={"flex"}
-                    _hover={{ opacity: 0.9 }}
-                >
-                    Gönder
-                </Button>
-            </Box>
+  return (
+    <Box id="iletisim" scrollMarginTop="80px" maxW="1200px" mx="auto" px={{ base: 4, md: 6, lg: 8 }} pb={{ base: 16, md: 24 }}>
+      <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={{ base: 8, lg: 16 }} alignItems="start">
+        <Box pt={{ lg: 6 }}>
+          <SectionHeading
+            align="left"
+            eyebrow="İletişim"
+            title="Bir fikrin mi var?"
+            desc="Öneri, hata bildirimi ya da sadece merhaba — her mesajı okuyoruz ve uygulamayı geri bildirimlerinle geliştiriyoruz."
+          />
         </Box>
-    )
+        <Box as="form" onSubmit={handleSubmit(onSubmit)} noValidate layerStyle="card" p={{ base: 5, md: 8 }}>
+          <SimpleGrid columns={{ base: 1, md: 2 }} spacingX={4}>
+            <FormItem errors={errors} itemName="name">
+              <Input name="name" type="text" placeholder="Adın" register={register} validationSchema={FORM_RULES.TEXT} errors={errors} />
+            </FormItem>
+            <FormItem errors={errors} itemName="email">
+              <Input name="email" type="email" placeholder="E-posta adresin" register={register} validationSchema={FORM_RULES.EMAIL} errors={errors} />
+            </FormItem>
+          </SimpleGrid>
+          <FormItem errors={errors} itemName="subject">
+            <Input name="subject" type="text" placeholder="Konu (isteğe bağlı)" register={register} />
+          </FormItem>
+          <FormControl isInvalid={Boolean(errors.message)} mb={4}>
+            <Textarea placeholder="Mesajın" rows={5} {...register("message", FORM_RULES.TEXT)} />
+            <FormErrorMessage>{errors.message?.message}</FormErrorMessage>
+          </FormControl>
+          <Flex justify="flex-end">
+            <Button type="submit" variant="primary" isLoading={isSubmitting} w={{ base: "100%", sm: "auto" }}>
+              Mesajı gönder
+            </Button>
+          </Flex>
+        </Box>
+      </SimpleGrid>
+    </Box>
+  );
 }
 
 export default ContactForm;
