@@ -52,23 +52,24 @@ function DateRangePicker(props) {
       <style jsx global>{`
                 .react-datepicker {
                     font-family: inherit;
-                    border-radius: 0.5rem;
-                    border: 1px solid #e2e8f0;
+                    border-radius: 16px;
+                    border: 1px solid #E1E0EC;
+                    box-shadow: 0 16px 40px -12px rgba(39, 32, 99, 0.25);
                 }
                 .react-datepicker__header {
                     background-color: white;
-                    border-bottom: 1px solid #e2e8f0;
+                    border-bottom: 1px solid #EEEEF5;
                 }
                 .react-datepicker__day--selected,
                 .react-datepicker__day--in-range {
-                    background-color: #0284c7 !important;
+                    background-color: #5845DE !important;
                     color: white !important;
                 }
                 .react-datepicker__day--in-selecting-range {
-                    background-color: rgba(2, 132, 199, 0.5) !important;
+                    background-color: rgba(88, 69, 222, 0.5) !important;
                 }
                 .react-datepicker__day:hover {
-                    background-color: #e2e8f0 !important;
+                    background-color: #E7E5FF !important;
                 }
                 .react-datepicker-left {
                     left: -8px !important;
@@ -81,10 +82,15 @@ function DateRangePicker(props) {
                 }
                 .react-datepicker__input-container input {
                   text-align: center;
-                  padding: 8px;
-                  border-radius: 8px;
-                  width: 230px;
-                  border: 1px solid black;
+                  height: 44px;
+                  padding: 0 16px;
+                  border-radius: 9999px;
+                  width: 240px;
+                  max-width: 100%;
+                  border: 1px solid #E1E0EC;
+                  background: #fff;
+                  font-weight: 600;
+                  color: #15142B;
                   cursor: pointer;
                 }
             `}</style>

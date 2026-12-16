@@ -43,32 +43,26 @@ function MediaDetail() {
 
   return (
     <Container>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
-        <Heading size="lg">{media ? media.title : 'Film / Dizi'}</Heading>
+      <Flex direction={{ base: "column", md: "row" }} justifyContent="space-between" alignItems={{ base: "stretch", md: "center" }} gap={4} mb={{ base: 5, md: 6 }}>
+        <Heading as="h1" variant="pageTitle">{media ? media.title : 'Film / Dizi'}</Heading>
         <Flex gap={2}>
           <Button
-            variant="secondary"
-            onClick={openAdd}
-            w={{ base: "100%", md: "fit-content" }}
-          >
-            <Box
-              as="i"
-              className="icon-plus"
-              color="base.white"
-              fontSize="14px"
-              marginRight="8px"
-            />
-            Kelime Ekle
-          </Button>
-          <Button
-            variant="primary"
+            variant="outline"
+            flex={{ base: 1, md: "none" }}
             onClick={() => navigate("/film-dizi-video-kelimeleri")}
-            w={{ base: "100%", md: "fit-content" }}
           >
             Geri
           </Button>
+          <Button
+            variant="primary"
+            flex={{ base: 1, md: "none" }}
+            onClick={openAdd}
+            leftIcon={<Box as="i" className="icon-plus" fontSize="12px" />}
+          >
+            Kelime ekle
+          </Button>
         </Flex>
-      </Box>
+      </Flex>
 
       <WordList 
         type="page" 

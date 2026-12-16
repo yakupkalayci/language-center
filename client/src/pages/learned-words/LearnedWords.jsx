@@ -45,23 +45,28 @@ function LearnedWordsPage() {
             />
             {
                 tableData?.words?.length === 0 ? (
-                    <Flex flexDirection={"column"} justifyContent={"center"} alignItems={"center"} gap={4} marginTop={"48px"}>
-                        <Icon icon="info" size={"48"} />
-                        <Text fontSize={18} fontWeight={"bold"}>Bu tarihler arasında hiç kelime öğrenmedin.</Text>
+                    <Flex layerStyle="card" direction="column" justify="center" align="center" textAlign="center" gap={3} py={12} px={4}>
+                        <Box layerStyle="iconChip">
+                            <Icon icon="leaderboard" size={20} color="currentColor" />
+                        </Box>
+                        <Text fontSize="17px" fontWeight={700}>Bu tarihler arasında öğrenilen kelime yok</Text>
+                        <Text color="ink.500" maxW="360px">Günlük tekrarı tamamladıkça öğrendiğin kelimeler burada görünecek.</Text>
                     </Flex>
                 ) : (
                     <>
-                        <Box w={"100%"} h={"400px"}>
+                        <Box layerStyle="card" p={{ base: 3, md: 5 }} mb={{ base: 4, md: 6 }} h={{ base: "280px", md: "360px" }}>
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={formattedDailyLearnedWordsData} margin={{ bottom: 20 }}>
-                                    <CartesianGrid stroke="#f5f5f5" />
+                                    <CartesianGrid stroke="#EEEEF5" vertical={false} />
                                     <XAxis
                                         dataKey="date"
-                                        interval={0}
+                                        tick={{ fontSize: 12, fill: "#75748C" }}
+                                        axisLine={false}
+                                        tickLine={false}
                                     />
-                                    <YAxis />
-                                    <Tooltip formatter={(value) => [value, "Kelimeler"]} />
-                                    <Bar dataKey="count" fill="#7F6988" />
+                                    <YAxis allowDecimals={false} width={32} tick={{ fontSize: 12, fill: "#75748C" }} axisLine={false} tickLine={false} />
+                                    <Tooltip cursor={{ fill: "#F3F2FF" }} contentStyle={{ borderRadius: 12, border: "1px solid #E1E0EC" }} formatter={(value) => [value, "Kelime"]} />
+                                    <Bar dataKey="count" fill="#6D5DEF" radius={[6, 6, 0, 0]} maxBarSize={40} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </Box>

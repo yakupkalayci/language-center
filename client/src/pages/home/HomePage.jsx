@@ -1,20 +1,19 @@
-import { Container } from '@chakra-ui/react';
-import Banner from '../../components/landing/Banner';
-import Specs from '../../components/landing/Specs';
-import HowTo from '../../components/landing/HowTo';
-import ContactForm from '../../components/landing/ContactForm';
-  
-function HomePage() {
+import Hero from "../../components/landing/Hero";
+import Features from "../../components/landing/Features";
+import HowTo from "../../components/landing/HowTo";
+import CtaBand from "../../components/landing/CtaBand";
+import ContactForm from "../../components/landing/ContactForm";
 
-  
+function HomePage() {
   return (
-    <Container>
-      <Banner />
-      <Specs />
+    <>
+      <Hero />
+      <Features />
       <HowTo />
+      <CtaBand />
       <ContactForm />
-    </Container>
-  )
+    </>
+  );
 }
 
 export default HomePage;

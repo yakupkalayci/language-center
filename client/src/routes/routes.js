@@ -29,7 +29,7 @@ export const routes = [
     path: "/uyelik-islemleri",
     component: AuthPage,
     isPrivate: false,
-    defaultLayout: true,
+    defaultLayout: false,
   },
   {
     title: "Panel",

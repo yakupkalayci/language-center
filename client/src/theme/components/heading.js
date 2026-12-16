@@ -1,18 +1,18 @@
 import { defineStyle, defineStyleConfig } from "@chakra-ui/react";
 
 const pageTitle = defineStyle({
-  fontSize: ["20px", null, null, "32px"],
-  marginBottom: {
-    base: "16px",
-    lg: "36px",
-  },
-  display: 'inline-block',
-  bgClip: "text",
-  textFillColor: "transparent",
-  bgGradient:
-    "linear-gradient(90deg, rgba(10,81,173,1) 0%, rgba(232,150,150,1) 140%)",
+  fontSize: { base: "24px", md: "30px" },
+  lineHeight: 1.2,
+  fontWeight: 800,
+  letterSpacing: "-0.02em",
+  color: "ink.900",
 });
 
 export const headingTheme = defineStyleConfig({
+  baseStyle: {
+    fontWeight: 800,
+    letterSpacing: "-0.02em",
+    color: "ink.900",
+  },
   variants: { pageTitle },
 });

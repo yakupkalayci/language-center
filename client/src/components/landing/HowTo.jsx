@@ -1,61 +1,55 @@
-import { SimpleGrid, Box, Text, Image, Button } from "@chakra-ui/react";
-import HowToStep from "./HowToStep";
+import { Box, Flex, Heading, SimpleGrid, Text } from "@chakra-ui/react";
+import SectionHeading from "./SectionHeading";
+
+const steps = [
+  {
+    title: "Kaydet",
+    desc: "Yeni bir kelimeyle karşılaştığında anlamı ve örnek cümlesiyle listene ekle.",
+  },
+  {
+    title: "Tekrar et",
+    desc: "Her gün uygulamayı açtığında o günün kelimeleri karşına gelir.",
+  },
+  {
+    title: "Pekiştir",
+    desc: "Telaffuzu dinle, eşleştirme oyunu oyna, öğrendiklerini grafikte takip et.",
+  },
+];
 
 function HowTo() {
-
-    const steps = [
-        {
-            index: '01',
-            desc: 'Öncelikle üye değilsen hemen bir hesap oluşturarak uygulamayı kullanmaya başlayabilirsin.'
-        },
-        {
-            index: '02',
-            desc: 'Hesabını oluşturduktan sonra, ilk kelimelerini ekleyerek kelime listelerini doldurabilirsin.'
-        },
-        {
-            index: '03',
-            desc: 'Kelime listen hazır olduğuna göre, şimdi bu kelimeleri öğrenmeye başlayabilirsin. Uygulama, kelimeleri öğrenmen için sana çeşitli alıştırmalar sunacak.'
-        },
-    ]
-
-    return (
-
-        <SimpleGrid
-            columns={{ base: 1, md: 2 }}
-            spacing={6}
-            marginTop={{ base: '22px', md: '40px' }}
-            paddingTop={{ base: '22px', md: '40px' }}
-            id="howto"
-        >
-            <Box
-                bg="gray.100"
-                p={6}
-                borderRadius="md"
-                boxShadow={"md"}
-                _hover={{ boxShadow: "lg" }}
-            >
-                <Text fontSize={{ base: '18px', md: "36px" }} fontWeight={600} marginBottom={"40px"}>Nasıl kullanılır?</Text>
-                {
-                    steps.map((step, index) => (
-                        <HowToStep key={step.index} index={step.index} desc={step.desc} isFirstItem={index === 0} isLastItem={index === steps.length - 1} />
-                    ))
-                }
-                <Button as={"a"} href="/panel" variant={"secondary"} borderRadius={"24px"} padding={"14px 22px"} fontWeight={"bold"} textColor={"base.white"} marginTop={"16px"} _hover={{ opacity: 0.9 }}>
-                    Uygulamayı Aç
-                </Button>
-            </Box>
-            <Box
-                bg="gray.100"
-                p={6}
-                borderRadius="md"
-                boxShadow={"md"}
-                _hover={{ boxShadow: "lg" }}
-            >
-                <Image
-                    src={"/online-language-learning.png"}
-                />
-            </Box>
+  return (
+    <Box id="nasil-calisir" scrollMarginTop="80px" bg="ink.50">
+      <Box maxW="1200px" mx="auto" px={{ base: 4, md: 6, lg: 8 }} py={{ base: 16, md: 24 }}>
+        <SectionHeading eyebrow="Nasıl çalışır?" title="Günde 5 dakika, 3 adım" />
+        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 4, md: 6 }} mt={{ base: 10, md: 14 }}>
+          {steps.map((step, i) => (
+            <Flex key={step.title} layerStyle="card" p={6} direction="column" gap={4}>
+              <Flex
+                w="40px"
+                h="40px"
+                borderRadius="full"
+                bg="brand.600"
+                color="white"
+                fontWeight={800}
+                align="center"
+                justify="center"
+              >
+                {i + 1}
+              </Flex>
+              <Box>
+                <Heading as="h3" fontSize="20px">
+                  {step.title}
+                </Heading>
+                <Text mt={2} color="ink.500">
+                  {step.desc}
+                </Text>
+              </Box>
+            </Flex>
+          ))}
         </SimpleGrid>
-    );
+      </Box>
+    </Box>
+  );
 }
-export default HowTo
+
+export default HowTo;

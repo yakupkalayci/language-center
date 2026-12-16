@@ -37,6 +37,8 @@ function DashboardCard(props) {
         return "calendar-month";
       case "video":
         return "video-library";
+      default:
+        return "menu-book";
     }
   };
 
@@ -49,49 +51,30 @@ function DashboardCard(props) {
   }
 
   return (
-    <Box
-      padding="24px"
-      bgColor="base.white"
-      borderRadius="8px"
-      boxShadow="rgba(149, 157, 165, 0.2) 0px 8px 24px"
-      _hover={{
-        boxShadow: "rgb(38, 57, 77) 0px 20px 30px -10px",
-      }}
-      transition="all 0.3s ease"
-      height={"100%"}
-    >
-      <Flex
-        marginBottom="16px"
-        alignItems="center"
-        justifyContent="space-between"
-      >
-        <Flex alignItems="center" gap="12px">
-          <Box
-            as="i"
-            className={`icon-${getIconName()}`}
-            color="base.black"
-            fontSize="24px"
-          />
-          <Text fontWeight="700">{title}</Text>
+    <Box layerStyle="card" p={{ base: 4, md: 5 }} h="100%">
+      <Flex mb={3} align="center" justify="space-between" gap={3}>
+        <Flex align="center" gap={3}>
+          <Box layerStyle="iconChip" w="36px" h="36px" borderRadius="10px">
+            <Box as="i" className={`icon-${getIconName()}`} fontSize="16px" />
+          </Box>
+          <Text fontWeight={800} fontSize="16px">
+            {title}
+          </Text>
         </Flex>
         <NavLink to={link}>
           <Flex
-            alignItems={"center"}
-            gap="8px"
-            _hover={{
-              transform: "translateY(-5px)",
-            }}
-            transition="all 0.3s ease"
+            align="center"
+            gap={1.5}
+            px={3}
+            h="32px"
+            borderRadius="full"
+            fontSize="13px"
+            fontWeight={700}
+            color="brand.600"
+            _hover={{ bg: "brand.50" }}
           >
-            <Text
-              bgClip="text"
-              textFillColor="transparent"
-              bgGradient="linear-gradient(270deg, rgba(127,105,136,1) 0%, rgba(8,10,121,1) 120%)"
-              display={{ base: "none", md: "block" }}
-            >
-              Sayfaya Git
-            </Text>
-            <Icon icon="arrow-right" size="24px" />
+            Tümü
+            <Icon icon="arrow-right" size="14px" color="currentColor" />
           </Flex>
         </NavLink>
       </Flex>

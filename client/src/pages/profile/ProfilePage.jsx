@@ -138,18 +138,17 @@ function ProfilePage() {
   };
 
   return (
-    <Container>
+    <Container maxW="720px">
+      <Box mb={{ base: 5, md: 6 }}>
+        <Heading as="h1" variant="pageTitle">Profilim</Heading>
+        <Text color="ink.500" mt={1}>Hesap bilgilerini güncelle.</Text>
+      </Box>
       <Flex
         direction="column"
-        borderRadius="12px"
-        bgColor="base.white"
-        margin="0 auto"
-        padding={{ base: "16px", md: "48px" }}
-        gap="36px"
+        layerStyle="card"
+        padding={{ base: 5, md: 8 }}
+        gap={6}
       >
-        <Box textAlign="center">
-          <Heading marginBottom="16px">Profili Düzenle</Heading>
-        </Box>
         {errorMessage && <Text color="alert.danger">{errorMessage}</Text>}
         <Flex
           as="form"
@@ -198,43 +197,30 @@ function ProfilePage() {
               />
             </FormItem>
           </Box>
-          <Flex 
-            marginTop="auto" 
-            gap="24px" 
-            justifyContent="center" 
-            marginBottom="auto" 
-            width={{base: '100%', md: '50%'}} 
-            marginInline="auto" 
-            flexWrap="wrap"
-          >
-            <Button
-              type="submit"
-              variant="primary"
-              w="100%"
-              disabled={!isDirty}
-            >
-              Güncelle
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              w={{base: '100%', md: "fit-content"}}
-              flex={{md: "0 1 46%"}}
-              onClick={() => setIsPasswordModalOpen(true)}
-            >
-              Şifre Değiştir
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              w={{base: '100%', md: "fit-content"}}
-              flex={{md: "0 1 46%"}}
-              onClick={showDeleteAccountModal}
-            >
-              Hesabı Sil
+          <Flex width="100%" justify="flex-end" mt={2}>
+            <Button type="submit" variant="primary" w={{ base: "100%", sm: "auto" }} isDisabled={!isDirty}>
+              Değişiklikleri kaydet
             </Button>
           </Flex>
         </Flex>
+      </Flex>
+      <Flex layerStyle="card" mt={4} p={{ base: 5, md: 6 }} direction={{ base: "column", sm: "row" }} justify="space-between" align={{ sm: "center" }} gap={3}>
+        <Box>
+          <Text fontWeight={700}>Şifre</Text>
+          <Text fontSize="14px" color="ink.500">Hesabının güvenliği için şifreni düzenli olarak değiştir.</Text>
+        </Box>
+        <Button variant="outline" onClick={() => setIsPasswordModalOpen(true)} flexShrink={0}>
+          Şifreyi değiştir
+        </Button>
+      </Flex>
+      <Flex mt={4} p={{ base: 5, md: 6 }} borderRadius="20px" border="1px solid" borderColor="danger.50" bg="white" direction={{ base: "column", sm: "row" }} justify="space-between" align={{ sm: "center" }} gap={3}>
+        <Box>
+          <Text fontWeight={700} color="danger.600">Hesabı sil</Text>
+          <Text fontSize="14px" color="ink.500">Tüm kelimelerin ve ilerlemen kalıcı olarak silinir.</Text>
+        </Box>
+        <Button variant="danger" onClick={showDeleteAccountModal} flexShrink={0}>
+          Hesabı sil
+        </Button>
       </Flex>
       <ChangePasswordModal 
         isOpen={isPasswordModalOpen}

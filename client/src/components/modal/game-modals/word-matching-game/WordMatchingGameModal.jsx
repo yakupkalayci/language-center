@@ -137,11 +137,11 @@ function WordMatchingGameModal(props) {
     <Modal onClose={handleClose} isOpen={isOpen} isCentered size="2xl">
       <ModalOverlay />
       <ModalContent
-        bgGradient="linear-gradient(0deg, #FFDEE9 0%, #B5FFFC 100%)"
+        bg="ink.50"
         maxHeight={"80vh"}
         overflow={"auto"}
       >
-        <ModalHeader>Kelime Eşleştir</ModalHeader>
+        <ModalHeader>Kelime eşleştirme</ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           {
@@ -153,7 +153,7 @@ function WordMatchingGameModal(props) {
                   type="number"
                   value={wordCount}
                   onChange={(e) => setWordCount(e.target.value)}
-                  customStyles={{ border: '1px solid black' }}
+
                 />
                 <Button
                   variant="primary"

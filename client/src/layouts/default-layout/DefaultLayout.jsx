@@ -1,27 +1,21 @@
-import { Box, Flex } from "@chakra-ui/react";
-import Header from "./header/Header";
-import Footer from "../footer/Footer";
-import { useLocation } from "react-router";
+import { Box } from "@chakra-ui/react";
+import Sidebar from "./nav/Sidebar";
+import { MobileTopBar, MobileTabBar } from "./nav/MobileNav";
 
 function DefaultLayout({ children }) {
-  const location = useLocation();
-  const isAuthPageActive = location.pathname === "/uyelik-islemleri";
-
   return (
-    <Flex flexDirection="column" justifyContent="space-between" minH="100vh">
-      <Header />
+    <Box minH="100vh" bg="ink.50">
+      <Sidebar />
+      <MobileTopBar />
       <Box
         as="main"
-        bgColor="#F8F9FA"
-        flex="1 0 auto"
-        display={isAuthPageActive ? "flex" : "block"}
-        justifyContent="center"
-        alignItems="center"
+        ml={{ base: 0, lg: "264px" }}
+        pb={{ base: "calc(80px + env(safe-area-inset-bottom))", lg: 0 }}
       >
         {children}
       </Box>
-      <Footer />
-    </Flex>
+      <MobileTabBar />
+    </Box>
   );
 }
 

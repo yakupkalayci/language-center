@@ -76,28 +76,25 @@ function MediaList() {
                             {list.map(item => (
                                 <GridItem 
                                     key={item.id} 
-                                    colSpan={{ base: 12, md: 4 }} 
-                                    _hover={{
-                                    boxShadow: "rgb(38, 57, 77) 0px 20px 30px -10px",
-                                }}>
+                                    colSpan={{ base: 12, sm: 6, md: 4 }}>
                                     <Flex 
                                         flexDirection={"column"}
                                         justifyContent={"space-between"}
-                                        borderRadius="8px" 
-                                        boxShadow="md" 
+                                        layerStyle="cardInteractive"
+                                        overflow="hidden"
                                         p={4} 
                                         cursor="pointer"
                                         height="100%"
                                         onClick={() => navigate(`/media/${item.id}`)}
                                     >
-                                        {item.image ? <Image src={item.image} alt={item.name} boxSize="100%" maxW="100%" height="100%" objectFit="cover" mb={3} /> : null}
+                                        {item.image ? <Image src={item.image} alt={item.name} boxSize="100%" maxW="100%" height="100%" objectFit="cover" mb={3} borderRadius="12px" /> : null}
                                         <Flex justifyContent={"space-between"} alignItems={"center"}>
                                             <Text fontWeight="semibold">{item.title}</Text>
                                             <Flex alignItems={"center"} gap={1}>
                                                 <Box
                                                     as="i"
                                                     className="icon-edit"
-                                                    color="#47A025"
+                                                    color="ink.500"
                                                     cursor="pointer"
                                                     fontWeight="600"
                                                     fontSize="20px"
@@ -115,7 +112,7 @@ function MediaList() {
                                                 <Box
                                                     as="i"
                                                     className="icon-delete"
-                                                    color="#6B0504"
+                                                    color="danger.500"
                                                     fontSize="20px"
                                                     display="inline-block"
                                                     cursor="pointer"

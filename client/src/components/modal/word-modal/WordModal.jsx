@@ -17,7 +17,6 @@ import Input from "../../form-elements/Input";
 import Select from "../../form-elements/Select";
 import { WORD_TYPES } from '../../../common/constants/wordTypes';
 import { FORM_RULES } from "../../../common/constants/form/formRules";
-import Loader from "../../common/Loader";
 
 function WordModal(props) {
   // destruct props
@@ -158,12 +157,10 @@ function WordModal(props) {
               </>
             )}
             <Flex alignItems="center" justifyContent="flex-end" gap="12px">
-              <Button onClick={onClose}>Vazgeç</Button>
-              <Button variant="primary" type="submit" disabled={isActionLoading} minW={"100px"}>
+              <Button variant="ghost" onClick={onClose}>Vazgeç</Button>
+              <Button variant={modalType === "delete" ? "danger" : "primary"} type="submit" isLoading={isActionLoading} minW={"100px"}>
                 {
-                  isActionLoading ? (
-                    <Loader />
-                  ) : modalType === "add"
+                  modalType === "add"
                     ? "Kaydet"
                     : modalType === "delete"
                       ? "Sil"
