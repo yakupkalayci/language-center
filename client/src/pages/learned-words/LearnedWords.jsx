@@ -5,6 +5,7 @@ import WordList from "../../components/list/WordList";
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import Icon from "../../components/common/Icon";
 import WordModal from "../../components/modal/word-modal/WordModal";
+import WordSearchInput from "../../components/list/WordSearchInput";
 
 function LearnedWordsPage() {
     const {
@@ -25,6 +26,9 @@ function LearnedWordsPage() {
         selectedDate,
         setSelectedDate,
         handleUnlearnWord,
+        search,
+        setSearch,
+        isSearching,
     } = useWordListHandler(undefined, true);
 
     const formattedDailyLearnedWordsData = dailyLearnedWordsData.map(data => {
@@ -43,8 +47,9 @@ function LearnedWordsPage() {
                 selectedDate={selectedDate}
                 setSelectedDate={setSelectedDate}
             />
+            <WordSearchInput value={search} onChange={setSearch} />
             {
-                tableData?.words?.length === 0 ? (
+                tableData?.words?.length === 0 && !isSearching ? (
                     <Flex layerStyle="card" direction="column" justify="center" align="center" textAlign="center" gap={3} py={12} px={4}>
                         <Box layerStyle="iconChip">
                             <Icon icon="leaderboard" size={20} color="currentColor" />
@@ -82,6 +87,8 @@ function LearnedWordsPage() {
                             onPageChange={onPageChange}
                             retry={retry}
                             isLearnedWordsPage={true}
+                            searchQuery={isSearching ? search.trim() : ""}
+                            onClearSearch={() => setSearch("")}
                         />
                         <WordModal
                             onClose={onClose}

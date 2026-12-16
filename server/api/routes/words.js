@@ -7,6 +7,25 @@ const auth = require("../lib/auth")();
 
 const router = express.Router();
 
+const MAX_SEARCH_LENGTH = 100;
+
+// ?search= değerini kelime, açıklama ve benzer kelimelerde (büyük/küçük harf
+// duyarsız) arayan Prisma koşuluna çevirir. Boş aramada null döner.
+const buildWordSearch = (rawSearch) => {
+  if (typeof rawSearch !== "string") return null;
+  const trimmed = rawSearch.trim().slice(0, MAX_SEARCH_LENGTH);
+  if (!trimmed) return null;
+  // Prisma "contains" LIKE kullanır: %, _ ve \ joker sayılmasın diye kaçırılır.
+  const search = trimmed.replace(/[\\%_]/g, "\\$&");
+  return {
+    OR: [
+      { word: { contains: search, mode: "insensitive" } },
+      { description: { contains: search, mode: "insensitive" } },
+      { synonyms: { contains: search, mode: "insensitive" } },
+    ],
+  };
+};
+
 router.get("/", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
@@ -50,14 +69,19 @@ router.get("/", auth.authenticate(), async (req, res) => {
       }
     }
 
+    const searchFilter = buildWordSearch(req.query.search);
+
     // shared where clause for both findMany and count
-    const where = startDate ? {
+    const where = {
       userId,
-      updatedAt: {
-        gte: startDate,
-        ...(endDate ? { lte: endDate } : {})
-      }
-    } : { userId };
+      ...(startDate ? {
+        updatedAt: {
+          gte: startDate,
+          ...(endDate ? { lte: endDate } : {})
+        }
+      } : {}),
+      ...(searchFilter || {})
+    };
     
     const [words, total] = await Promise.all([
       prisma.word.findMany({
@@ -273,15 +297,20 @@ router.get("/learned", auth.authenticate(), async (req, res) => {
 
     const skip = (page - 1) * pageSize;
 
+    const searchFilter = buildWordSearch(req.query.search);
+    // Arama yalnızca listeyi daraltır; günlük grafik tüm aralığı göstermeye devam eder.
+    const listWhere = {
+      userId,
+      learnedAt: {
+        gte: start,
+        lte: end
+      },
+      ...(searchFilter ? { word: searchFilter } : {})
+    };
+
     const [words, total, dailyCounts] = await Promise.all([
       prisma.learnedWord.findMany({
-        where: {
-          userId,
-          learnedAt: {
-            gte: start,
-            lte: end
-          }
-        },
+        where: listWhere,
         skip,
         take: pageSize,
         include: {word: true},
@@ -289,15 +318,7 @@ router.get("/learned", auth.authenticate(), async (req, res) => {
           learnedAt: 'desc'
         }
       }),
-      prisma.learnedWord.count({ 
-        where: {
-          userId,
-          learnedAt: {
-            gte: start,
-            lte: end
-          }
-        },
-      }),
+      prisma.learnedWord.count({ where: listWhere }),
       prisma.$queryRaw`
     SELECT
       DATE("learnedAt") as date,
