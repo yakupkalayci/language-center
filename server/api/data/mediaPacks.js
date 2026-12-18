@@ -1,3 +1,5 @@
+// Bu dosyayı değiştirdikten sonra herkese açık paket sayfalarını yeniden üret ve commit'le:
+//   cd client && npm run pages:packs
 // Hazır dizi / film paketleri. Medya kelimeleri sayfasından seçilir: seçilen kelimeler
 // o yapımın koleksiyonuna ve günlük tekrara giren kelime listesine eklenir.
 // Kelimeler yapımın konusuna ve diline göre seçildi; örnek cümleler bu uygulama için

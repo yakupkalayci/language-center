@@ -3,9 +3,17 @@ import { HashLink } from "react-router-hash-link";
 import Logo from "../../components/brand/Logo";
 import { SOCIAL_LINKS } from "../../common/constants/social";
 
+
+// Statik sayfalara (ör. /paketler/) uygulama yönlendiricisi değil, normal bağlantı gider.
+function NavItemLink({ link, children, ...rest }) {
+  if (link.plain) return <a href={link.href} {...rest}>{children}</a>;
+  return <HashLink smooth to={link.href} {...rest}>{children}</HashLink>;
+}
+
 const links = [
   { href: "/#ozellikler", label: "Özellikler" },
   { href: "/#nasil-calisir", label: "Nasıl çalışır?" },
+  { href: "/paketler/", label: "Kelime listeleri", plain: true },
   { href: "/#iletisim", label: "İletişim" },
 ];
 
@@ -30,11 +38,11 @@ function Footer() {
         </Box>
         <Flex gap={{ base: 4, md: 6 }} wrap="wrap" align="center">
           {links.map((link) => (
-            <HashLink key={link.href} smooth to={link.href}>
+            <NavItemLink key={link.href} link={link}>
               <Text fontSize="14px" fontWeight={600} color="ink.600" _hover={{ color: "brand.600" }}>
                 {link.label}
               </Text>
-            </HashLink>
+            </NavItemLink>
           ))}
           {SOCIAL_LINKS.instagram && (
             <Text

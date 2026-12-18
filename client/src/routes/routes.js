@@ -15,6 +15,7 @@ const LearnedWordsPage = lazy(() => import("../pages/learned-words/LearnedWords"
 const WordGamesPage = lazy(() => import("../pages/word-games/WordGamesPage"));
 const LeaderboardPage = lazy(() => import("../pages/leaderboard/LeaderboardPage"));
 const WordPacksPage = lazy(() => import("../pages/word-packs/WordPacksPage"));
+const AddPackPage = lazy(() => import("../pages/add-pack/AddPackPage"));
 
 export const routes = [
   {
@@ -136,5 +137,20 @@ export const routes = [
     component: WordPacksPage,
     isPrivate: true,
     defaultLayout: true,
+  },
+  // Herkese açık paket sayfalarından gelen "Listene ekle"; girişi kendisi yönetir.
+  {
+    title: "Paket ekle",
+    path: "/paket-ekle",
+    component: AddPackPage,
+    isPrivate: false,
+    defaultLayout: false,
+  },
+  {
+    title: "Paket ekle",
+    path: "/paket-ekle/:packId",
+    component: AddPackPage,
+    isPrivate: false,
+    defaultLayout: false,
   },
 ];
