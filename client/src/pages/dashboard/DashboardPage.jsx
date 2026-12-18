@@ -29,13 +29,15 @@ function getGreeting() {
 }
 
 function DashboardPage() {
-  const { open, isOpen, words, isLoading, fetchWords } = useDailywordModalStore();
+  const { open, isOpen, words, stats, isLoading, fetchWords } = useDailywordModalStore();
   const { userData } = useAuthStore();
   const navigate = useNavigate();
   // Ayardaki hedefi değil, gerçekten tekrar bekleyen kelime sayısını göster.
   // Tekrar penceresi kapandığında sayı tazelenir.
   const pendingCount = words?.length || 0;
   const hasPending = pendingCount > 0;
+  const doneToday = !hasPending && stats?.reviewedToday > 0;
+  const hasNoWords = stats && !stats.totalWords;
 
   useEffect(() => {
     if (!isOpen) fetchWords();
@@ -76,12 +78,18 @@ function DashboardPage() {
                 ? "Bugünün kelimeleri hazırlanıyor"
                 : hasPending
                   ? `${pendingCount} kelime seni bekliyor`
-                  : "Tekrar edecek kelimen kalmadı"}
+                  : doneToday
+                    ? "Bugünkü tekrarını tamamladın 🎉"
+                    : hasNoWords
+                      ? "İlk kelimeni ekle"
+                      : "Bugün tekrar edecek kelimen yok"}
             </Heading>
             <Text mt={2} color="brand.100" maxW="440px">
               {isLoading || hasPending
                 ? "Birkaç dakikalık tekrarla kelimeleri kalıcı hafızana taşı."
-                : "Yeni kelimeler ekle, bir sonraki tekrarında karşına çıksın."}
+                : doneToday
+                  ? "Yarın yeni kelimeler ve tekrar zamanı gelenler seni bekliyor."
+                  : "Yeni kelimeler ekle, bir sonraki tekrarında karşına çıksın."}
             </Text>
           </Box>
           <Flex gap={3} direction={{ base: "column", sm: "row" }}>

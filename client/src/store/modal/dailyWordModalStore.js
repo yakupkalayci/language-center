@@ -7,6 +7,7 @@ const useDailywordModalStore = create((set) => ({
     isLoading: false,
     error: null,
     words: [],
+    stats: null,
     open: () => set({ isOpen: true }),
     close: () => set({ isOpen: false }),
     fetchWords: async () => {
@@ -14,8 +15,8 @@ const useDailywordModalStore = create((set) => ({
             set({ isLoading: true, error: null });
             const response = await getDailyLearningWords();
             const res = await response.data;
-            const words = res.data.words;
-            set({ words });
+            const { words, stats } = res.data;
+            set({ words, stats: stats ?? null });
         } catch(err) {
             console.log("fetchWords error", err);
             set({ error: err.message });

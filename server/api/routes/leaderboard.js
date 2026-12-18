@@ -51,11 +51,11 @@ async function getScores(days) {
     ),
     reviewed AS (
       SELECT l."userId",
-             ((l."learnedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::date AS day,
+             ((l."reviewedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::date AS day,
              0::bigint AS added,
              LEAST(COUNT(*), ${SCORING.dailyCap}::int) AS reviewed
-      FROM "LearnedWord" l, bounds b
-      WHERE l."learnedAt" >= b.start_utc
+      FROM "ReviewLog" l, bounds b
+      WHERE l."reviewedAt" >= b.start_utc
       GROUP BY 1, 2
     ),
     daily AS (

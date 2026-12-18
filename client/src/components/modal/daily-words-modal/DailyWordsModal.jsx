@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, Flex, Box, Text, Button, IconButton, Progress } from '@chakra-ui/react';
+import { Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, Flex, Box, Text, Button, IconButton, Progress, useToast } from '@chakra-ui/react';
 import Loader from '../../common/Loader';
 import { WORD_TYPE_LABELS } from '../../../common/constants/wordTypes';
 import { useLocation } from 'react-router';
@@ -9,51 +9,85 @@ import { speakText } from '../../../utils/speech';
 import { markWordAsLearned } from '../../../services/word';
 import { accentMap } from "../../../common/constants/accents";
 
+function EmptyState({ emoji, title, text }) {
+    return (
+        <Flex direction="column" align="center" textAlign="center" gap={3} py={10}>
+            <Text fontSize="40px">{emoji}</Text>
+            <Text fontWeight={800} fontSize="20px">{title}</Text>
+            <Text color="ink.500">{text}</Text>
+        </Flex>
+    );
+}
+
 function DailyWordsModal() {
 
     // variables
-    const { isOpen, close, words, fetchWords, isLoading, error } = useDailywordModalStore();
+    const { isOpen, close, words, stats, fetchWords, isLoading, error } = useDailywordModalStore();
     const { userData } = useAuthStore();
     const accentChoice = accentMap[userData?.settings?.accentChoice] || 'en-US';
     const location = useLocation();
+    const toast = useToast();
     const isModalOpen = isOpen && location.pathname !== '/';
     const [activeWordIndex, setActiveWordIndex] = useState(0);
+    const [isRevealed, setIsRevealed] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [result, setResult] = useState({ remembered: 0, forgotten: 0 });
+
+    const total = words?.length || 0;
+    const isFinished = total > 0 && activeWordIndex >= total;
+    const activeWord = isFinished ? null : words?.[activeWordIndex];
+    const progress = total ? (Math.min(activeWordIndex, total) / total) * 100 : 0;
 
     // methods
-    const handleNavigateWords = (type) => {
-        if (type === "prev") {
-            const prevIndex = activeWordIndex - 1 < 0 ? words.length - 1 : activeWordIndex - 1;
-            setActiveWordIndex(prevIndex);
-            handleMarkWordAsLearned();
-        } else if (type === "next") {
-            const nextIndex = activeWordIndex + 1 > words?.length - 1 ? 0 : activeWordIndex + 1;
-            setActiveWordIndex(nextIndex);
-            handleMarkWordAsLearned();
-        }
-    }
+    const resetSession = () => {
+        setActiveWordIndex(0);
+        setIsRevealed(false);
+        setResult({ remembered: 0, forgotten: 0 });
+    };
 
     const handleClose = () => {
-        setActiveWordIndex(0);
+        resetSession();
         close();
-    }
+    };
 
-    const handleMarkWordAsLearned = async () => {
-        const wordId = words?.[activeWordIndex]?.id;
-        if (!wordId) return;
-        await markWordAsLearned(wordId);
-    }
+    // Cevap kaydedilmeden sonraki kelimeye geçilmez: hiçbir cevap kaybolmaz.
+    const handleAnswer = async (remembered) => {
+        if (!activeWord || isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            await markWordAsLearned(activeWord.id, remembered);
+            setResult((prev) => ({
+                remembered: prev.remembered + (remembered ? 1 : 0),
+                forgotten: prev.forgotten + (remembered ? 0 : 1),
+            }));
+            setActiveWordIndex((prev) => prev + 1);
+            setIsRevealed(false);
+        } catch {
+            toast({ status: "error", title: "Cevabın kaydedilemedi", description: "Lütfen tekrar dene." });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const speak = () => speakText(activeWord?.word, accentChoice).catch(() => { });
 
     // effects
     useEffect(() => {
         if (isOpen && isModalOpen) {
+            resetSession();
             fetchWords();
         }
     }, [isOpen, isModalOpen]);
 
-    const activeWord = words?.[activeWordIndex];
-    const total = words?.length || 0;
-    const progress = total ? ((activeWordIndex + 1) / total) * 100 : 0;
-    const speak = () => speakText(activeWord?.word, accentChoice).catch(() => { });
+    const renderEmpty = () => {
+        if (!stats?.totalWords) {
+            return <EmptyState emoji="📝" title="Henüz kelimen yok" text="İlk kelimeni ekle, bugünkü tekrarında karşına çıksın." />;
+        }
+        if (stats?.reviewedToday > 0) {
+            return <EmptyState emoji="🎉" title="Bugünkü tekrarını tamamladın" text="Yarın yeni kelimeler ve tekrar zamanı gelenler seni bekliyor olacak." />;
+        }
+        return <EmptyState emoji="✅" title="Bugün tekrar edecek kelimen yok" text="Kelimelerin bir sonraki tekrar günü gelince burada olacak. Bu arada yeni kelimeler ekleyebilirsin." />;
+    };
 
     return (
         <Modal onClose={handleClose} isOpen={isOpen && isModalOpen} isCentered size={{ base: "full", sm: "md" }}>
@@ -61,7 +95,7 @@ function DailyWordsModal() {
             <ModalContent bg="ink.50" borderRadius={{ base: 0, sm: "28px" }}>
                 <ModalHeader pb={2}>
                     <Text fontSize="13px" color="ink.500" fontWeight={600}>Bugünün tekrarı</Text>
-                    {total > 0 && (
+                    {total > 0 && !isFinished && (
                         <Text fontSize="20px" fontWeight={800}>{activeWordIndex + 1} / {total} kelime</Text>
                     )}
                     {total > 0 && (
@@ -75,11 +109,13 @@ function DailyWordsModal() {
                     ) : error ? (
                         <Text color="danger.500" textAlign="center" py={10}>{error}</Text>
                     ) : total === 0 ? (
-                        <Flex direction="column" align="center" textAlign="center" gap={3} py={10}>
-                            <Text fontSize="40px">🎉</Text>
-                            <Text fontWeight={800} fontSize="20px">Harika iş!</Text>
-                            <Text color="ink.500">Listendeki tüm kelimeleri öğrendin. Yeni kelimeler ekleyerek devam et.</Text>
-                        </Flex>
+                        renderEmpty()
+                    ) : isFinished ? (
+                        <EmptyState
+                            emoji="🎉"
+                            title="Bugünkü tekrarını tamamladın"
+                            text={`${result.remembered} kelimeyi biliyordun${result.forgotten ? `, ${result.forgotten} kelime yarın yeniden gelecek` : ""}. Bildiklerin giderek daha seyrek tekrar edilecek.`}
+                        />
                     ) : (
                         <Box bg="white" borderRadius="24px" p={{ base: 6, md: 8 }} boxShadow="raised" textAlign="center">
                             {activeWord?.type && (
@@ -90,9 +126,6 @@ function DailyWordsModal() {
                             <Text mt={3} fontSize={{ base: "34px", md: "40px" }} fontWeight={800} letterSpacing="-0.03em" lineHeight={1.1} wordBreak="break-word">
                                 {activeWord?.word}
                             </Text>
-                            {activeWord?.description && (
-                                <Text mt={1} fontSize="17px" color="ink.500" fontWeight={600}>{activeWord.description}</Text>
-                            )}
                             <IconButton
                                 mt={5}
                                 w="56px"
@@ -102,9 +135,20 @@ function DailyWordsModal() {
                                 icon={<Box as="i" className="icon-volume-up" fontSize="22px" />}
                                 onClick={speak}
                             />
-                            {(activeWord?.examples || activeWord?.example) && (
-                                <Text mt={5} fontSize="15px" color="ink.600" fontStyle="italic">
-                                    “{activeWord.examples || activeWord.example}”
+                            {isRevealed ? (
+                                <>
+                                    {activeWord?.description && (
+                                        <Text mt={5} fontSize="17px" color="ink.700" fontWeight={700}>{activeWord.description}</Text>
+                                    )}
+                                    {(activeWord?.examples || activeWord?.example) && (
+                                        <Text mt={3} fontSize="15px" color="ink.600" fontStyle="italic">
+                                            “{activeWord.examples || activeWord.example}”
+                                        </Text>
+                                    )}
+                                </>
+                            ) : (
+                                <Text mt={5} fontSize="14px" color="ink.500">
+                                    Anlamını hatırlamaya çalış, sonra kontrol et.
                                 </Text>
                             )}
                         </Box>
@@ -112,12 +156,24 @@ function DailyWordsModal() {
                 </ModalBody>
                 {total > 0 && (
                     <ModalFooter gap={3} pb="max(24px, env(safe-area-inset-bottom))">
-                        <Button flex={1} size="lg" variant="outline" onClick={() => handleNavigateWords("prev")}>
-                            Önceki
-                        </Button>
-                        <Button flex={1} size="lg" variant="primary" onClick={() => handleNavigateWords("next")}>
-                            Sonraki
-                        </Button>
+                        {isFinished ? (
+                            <Button flex={1} size="lg" variant="primary" onClick={handleClose}>
+                                Kapat
+                            </Button>
+                        ) : isRevealed ? (
+                            <>
+                                <Button flex={1} size="lg" variant="outline" onClick={() => handleAnswer(false)} isDisabled={isSubmitting}>
+                                    Tekrar göster
+                                </Button>
+                                <Button flex={1} size="lg" variant="primary" onClick={() => handleAnswer(true)} isLoading={isSubmitting}>
+                                    Biliyorum
+                                </Button>
+                            </>
+                        ) : (
+                            <Button flex={1} size="lg" variant="primary" onClick={() => setIsRevealed(true)}>
+                                Anlamını göster
+                            </Button>
+                        )}
                     </ModalFooter>
                 )}
             </ModalContent>
