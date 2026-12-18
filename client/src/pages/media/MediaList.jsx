@@ -5,6 +5,7 @@ import PageHeader from '../../components/header/PageHeader';
 import { fetchMediaList, createMedia, updateMedia } from '../../services/media';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/common/Loader';
+import MediaPacksSection from './MediaPacksSection';
 
 function MediaList() {
     const [isLoading, setIsLoading] = useState(false);
@@ -65,11 +66,13 @@ function MediaList() {
                 openAddMediaModal={() => handleOpeModal("add")}
             />
 
+            <MediaPacksSection />
+
             {
                 isLoading ? <Loader /> :
                     list.length === 0 ? (
                         <Box textAlign="center" p={8}>
-                            <Text fontWeight="semibold">Henüz hiç medya eklenmemiş. Hemen bir tane ekleyin ve kelimelerinizi kaydedin.</Text>
+                            <Text fontWeight="semibold">Henüz kendi koleksiyonun yok. Yukarıdan hazır bir paket seç ya da izlediğin yapımı ekleyip kelimelerini kaydet.</Text>
                         </Box>
                     ) : (
                         <Grid templateColumns="repeat(12,1fr)" gap={4}>

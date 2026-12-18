@@ -19,6 +19,11 @@ export const ENDPOINTS = {
     LEADERBOARD: {
         GET: "/leaderboard"
     },
+    MEDIA_PACKS: {
+        LIST: "/mediaPacks",
+        DETAIL: "/mediaPacks/:id",
+        ADD: "/mediaPacks/:id/add"
+    },
     PACKS: {
         LIST: "/packs",
         DETAIL: "/packs/:id",
