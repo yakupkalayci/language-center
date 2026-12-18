@@ -1,3 +1,5 @@
+// Bu dosyayı değiştirdikten sonra herkese açık paket sayfalarını yeniden üret ve commit'le:
+//   cd client && npm run pages:packs
 // Hazır kelime paketleri. Kullanıcı tek tıkla bir paketi kendi listesine ekler.
 // Her satır: [kelime, tür, Türkçe anlam, örnek cümle, eş anlamlılar]
 // Paket kimliği (id) veritabanında Word.packId olarak saklanır: değiştirmeyin.

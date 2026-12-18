@@ -5,9 +5,17 @@ import { HashLink } from "react-router-hash-link";
 import Logo from "../../../components/brand/Logo";
 import useStartCta from "../../../hooks/useStartCta";
 
+
+// Statik sayfalara (ör. /paketler/) uygulama yönlendiricisi değil, normal bağlantı gider.
+function NavItemLink({ link, children, ...rest }) {
+  if (link.plain) return <a href={link.href} {...rest}>{children}</a>;
+  return <HashLink smooth to={link.href} {...rest}>{children}</HashLink>;
+}
+
 const navLinks = [
   { href: "/#ozellikler", label: "Özellikler" },
   { href: "/#nasil-calisir", label: "Nasıl çalışır?" },
+  { href: "/paketler/", label: "Kelime listeleri", plain: true },
   { href: "/#iletisim", label: "İletişim" },
 ];
 
@@ -55,7 +63,7 @@ function Header() {
         {!isAuthPage && (
           <Flex as="nav" gap={1} display={{ base: "none", md: "flex" }}>
             {navLinks.map((link) => (
-              <HashLink key={link.href} smooth to={link.href}>
+              <NavItemLink key={link.href} link={link}>
                 <Text
                   px={4}
                   py={2}
@@ -68,7 +76,7 @@ function Header() {
                 >
                   {link.label}
                 </Text>
-              </HashLink>
+              </NavItemLink>
             ))}
           </Flex>
         )}
@@ -110,11 +118,11 @@ function Header() {
         <Flex direction="column" px={4} pb={5} gap={1}>
           {!isAuthPage &&
             navLinks.map((link) => (
-              <HashLink key={link.href} smooth to={link.href}>
+              <NavItemLink key={link.href} link={link}>
                 <Text py={3} px={2} fontWeight={600} borderBottom="1px solid" borderColor="ink.100">
                   {link.label}
                 </Text>
-              </HashLink>
+              </NavItemLink>
             ))}
           <Flex gap={2} mt={3}>
             {isLoggedIn ? (
