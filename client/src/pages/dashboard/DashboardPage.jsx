@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Box, Button, Container, Flex, Grid, GridItem, Heading, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/card/DashboardCard";
@@ -28,10 +29,17 @@ function getGreeting() {
 }
 
 function DashboardPage() {
-  const { open } = useDailywordModalStore();
+  const { open, isOpen, words, isLoading, fetchWords } = useDailywordModalStore();
   const { userData } = useAuthStore();
   const navigate = useNavigate();
-  const dailyCount = userData?.settings?.dailyWordCount;
+  // Ayardaki hedefi değil, gerçekten tekrar bekleyen kelime sayısını göster.
+  // Tekrar penceresi kapandığında sayı tazelenir.
+  const pendingCount = words?.length || 0;
+  const hasPending = pendingCount > 0;
+
+  useEffect(() => {
+    if (!isOpen) fetchWords();
+  }, [isOpen, fetchWords]);
   const today = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -64,16 +72,24 @@ function DashboardPage() {
               Bugünün tekrarı
             </Text>
             <Heading as="h2" color="white" fontSize={{ base: "24px", md: "28px" }} mt={2}>
-              {dailyCount ? `${dailyCount} kelime seni bekliyor` : "Bugünün kelimeleri hazır"}
+              {isLoading && !hasPending
+                ? "Bugünün kelimeleri hazırlanıyor"
+                : hasPending
+                  ? `${pendingCount} kelime seni bekliyor`
+                  : "Tekrar edecek kelimen kalmadı"}
             </Heading>
             <Text mt={2} color="brand.100" maxW="440px">
-              Birkaç dakikalık tekrarla kelimeleri kalıcı hafızana taşı.
+              {isLoading || hasPending
+                ? "Birkaç dakikalık tekrarla kelimeleri kalıcı hafızana taşı."
+                : "Yeni kelimeler ekle, bir sonraki tekrarında karşına çıksın."}
             </Text>
           </Box>
           <Flex gap={3} direction={{ base: "column", sm: "row" }}>
-            <Button variant="light" size="lg" onClick={() => open()}>
-              Tekrara başla
-            </Button>
+            {hasPending && (
+              <Button variant="light" size="lg" onClick={() => open()}>
+                Tekrara başla
+              </Button>
+            )}
             <Button
               size="lg"
               bg="whiteAlpha.200"
