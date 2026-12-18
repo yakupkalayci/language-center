@@ -19,6 +19,11 @@ export const ENDPOINTS = {
     LEADERBOARD: {
         GET: "/leaderboard"
     },
+    PACKS: {
+        LIST: "/packs",
+        DETAIL: "/packs/:id",
+        ADD: "/packs/:id/add"
+    },
     CONTACT: {
         SUBMIT_CONTACT_FORM: "/contact"
     }

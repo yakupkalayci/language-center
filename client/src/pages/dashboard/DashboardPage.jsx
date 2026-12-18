@@ -89,13 +89,20 @@ function DashboardPage() {
                 ? "Birkaç dakikalık tekrarla kelimeleri kalıcı hafızana taşı."
                 : doneToday
                   ? "Yarın yeni kelimeler ve tekrar zamanı gelenler seni bekliyor."
-                  : "Yeni kelimeler ekle, bir sonraki tekrarında karşına çıksın."}
+                  : hasNoWords
+                    ? "Hazır bir paketle hemen başla ya da karşılaştığın kelimeleri kendin ekle."
+                    : "Yeni kelimeler ekle, bir sonraki tekrarında karşına çıksın."}
             </Text>
           </Box>
           <Flex gap={3} direction={{ base: "column", sm: "row" }}>
             {hasPending && (
               <Button variant="light" size="lg" onClick={() => open()}>
                 Tekrara başla
+              </Button>
+            )}
+            {hasNoWords && (
+              <Button variant="light" size="lg" onClick={() => navigate("/kelime-paketleri")}>
+                Hazır paket seç
               </Button>
             )}
             <Button
@@ -112,6 +119,34 @@ function DashboardPage() {
       </Box>
 
       <RankTeaser />
+
+      {/* Kelime paketleri: listesi olan kullanıcılar da istediği paketten kelime ekleyebilir */}
+      {!hasNoWords && (
+        <Flex
+          as="button"
+          w="100%"
+          textAlign="left"
+          layerStyle="cardInteractive"
+          align="center"
+          gap={4}
+          p={4}
+          mb={{ base: 5, md: 6 }}
+          onClick={() => navigate("/kelime-paketleri")}
+        >
+          <Flex layerStyle="iconChip">
+            <Box as="i" className="icon-library-books" fontSize="20px" />
+          </Flex>
+          <Box flex={1} minW={0}>
+            <Text fontWeight={800} noOfLines={1}>Hazır kelime paketleri</Text>
+            <Text fontSize="14px" color="ink.500" noOfLines={1}>
+              Günlük, akademik ve dizi-film paketlerinden istediğin kelimeleri listene ekle.
+            </Text>
+          </Box>
+          <Text fontSize="14px" fontWeight={700} color="brand.600" flexShrink={0}>
+            Göz at →
+          </Text>
+        </Flex>
+      )}
 
       {/* Hızlı erişim */}
       <Grid templateColumns={{ base: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }} gap={{ base: 3, md: 4 }} mb={{ base: 5, md: 6 }}>

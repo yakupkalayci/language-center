@@ -27,7 +27,8 @@ function DailyWordsModal() {
     const accentChoice = accentMap[userData?.settings?.accentChoice] || 'en-US';
     const location = useLocation();
     const toast = useToast();
-    const isModalOpen = isOpen && location.pathname !== '/';
+    // Oturum yokken (ör. süresi dolup giriş ekranına dönüldüğünde) tekrar penceresi açılmaz.
+    const isModalOpen = isOpen && Boolean(userData?.email) && location.pathname !== '/';
     const [activeWordIndex, setActiveWordIndex] = useState(0);
     const [isRevealed, setIsRevealed] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,7 +82,7 @@ function DailyWordsModal() {
 
     const renderEmpty = () => {
         if (!stats?.totalWords) {
-            return <EmptyState emoji="📝" title="Henüz kelimen yok" text="İlk kelimeni ekle, bugünkü tekrarında karşına çıksın." />;
+            return <EmptyState emoji="📝" title="Henüz kelimen yok" text="İlk kelimeni ekle ya da Kelime paketleri sayfasından hazır bir paket seç." />;
         }
         if (stats?.reviewedToday > 0) {
             return <EmptyState emoji="🎉" title="Bugünkü tekrarını tamamladın" text="Yarın yeni kelimeler ve tekrar zamanı gelenler seni bekliyor olacak." />;

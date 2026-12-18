@@ -5,6 +5,7 @@ export const NAV_ITEMS = [
   { label: "Günün kelimeleri", href: "/gunun-kelimeleri", icon: "calendar-day" },
   { label: "Haftanın kelimeleri", href: "/haftanin-kelimeleri", icon: "calendar-week" },
   { label: "Ayın kelimeleri", href: "/ayin-kelimeleri", icon: "calendar-month" },
+  { label: "Kelime paketleri", href: "/kelime-paketleri", icon: "library-books" },
   { label: "Öğrendiklerim", short: "İlerleme", href: "/ogrenilen-kelimeler", icon: "leaderboard", tab: true },
   { label: "Sıralama", href: "/siralama", icon: "trophy" },
   { label: "Kelime oyunları", short: "Oyunlar", href: "/kelime-oyunlari", icon: "videogame", tab: true },

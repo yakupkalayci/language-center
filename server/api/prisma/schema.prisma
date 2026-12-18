@@ -55,6 +55,9 @@ model Word {
   nextReviewAt   DateTime  @default(now())
   lastReviewedAt DateTime?
 
+  // Hazır paketten eklendiyse paketin kimliği (data/wordPacks.js). Elle eklenenlerde boş.
+  packId String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
