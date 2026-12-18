@@ -1,14 +1,19 @@
 import { api } from "./api";
 import { ENDPOINTS } from "./constant";
+import { trackEvent } from "../utils/analytics";
 
 export async function login(data) {
     const url = ENDPOINTS.AUTH.LOGIN;
-    return api('POST', url, data)
+    const res = await api('POST', url, data);
+    trackEvent('login');
+    return res;
 }
 
 export async function signup(data) {
     const url = ENDPOINTS.AUTH.REGISTER;
-    return api('POST', url, data)
+    const res = await api('POST', url, data);
+    trackEvent('sign_up');
+    return res;
 }
 
 export async function deleteAccount(userId) {

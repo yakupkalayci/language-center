@@ -1,5 +1,6 @@
 import { api } from "./api";
 import { ENDPOINTS } from "./constant";
+import { trackEvent } from "../utils/analytics";
 
 export async function getWords(pageIndex, pageSize, search) {
     const tzOffset = new Date().getTimezoneOffset();
@@ -8,7 +9,9 @@ export async function getWords(pageIndex, pageSize, search) {
 
 export async function addWord(data) {
     const url = ENDPOINTS.WORDS.GETWORDLIST;
-    return api('POST', url, data);
+    const res = await api('POST', url, data);
+    trackEvent('word_added', { source: 'list' });
+    return res;
 }
 
 export async function updateWord(data, id) {
@@ -39,7 +42,9 @@ export async function getDailyLearningWords() {
 
 export async function markWordAsLearned(wordId) {
     const url = ENDPOINTS.WORDS.MARK_WORD_AS_LEARNED.replace(':id', wordId);
-    return api('POST', url);
+    const res = await api('POST', url);
+    trackEvent('word_learned');
+    return res;
 }
 
 export async function markWordAsUnlearned(wordId) {

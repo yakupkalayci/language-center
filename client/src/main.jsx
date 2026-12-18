@@ -8,6 +8,9 @@ import App from "./App.jsx";
 import ErrorPage from "./pages/error/ErrorPage.jsx";
 import "../public/icon-font/style.css";
 import AuthInitializer from "./AuthInitializer";
+import { initAnalytics } from "./utils/analytics";
+
+initAnalytics();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
