@@ -18,7 +18,17 @@ import { getWordPack } from "../../../services/packs";
 import { WORD_TYPE_LABELS } from "../../../common/constants/wordTypes";
 
 // Bir paketin kelimelerini listeler; kullanıcı istediklerini seçip ekler.
-function PackWordsModal({ packId, isOpen, onClose, onAdd, isAdding }) {
+// loadPack ve addedLabel dizi/film paketlerinde de aynı pencere kullanılsın diye değiştirilebilir.
+function PackWordsModal({
+  packId,
+  isOpen,
+  onClose,
+  onAdd,
+  isAdding,
+  loadPack = getWordPack,
+  addedLabel = "Listende",
+  addedSummary = "listende",
+}) {
   const [pack, setPack] = useState(null);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
@@ -29,13 +39,13 @@ function PackWordsModal({ packId, isOpen, onClose, onAdd, isAdding }) {
     setPack(null);
     setError(null);
     setSelected(new Set());
-    getWordPack(packId)
+    loadPack(packId)
       .then((data) => active && setPack(data))
       .catch(() => active && setError("Paket yüklenemedi."));
     return () => {
       active = false;
     };
-  }, [isOpen, packId]);
+  }, [isOpen, packId, loadPack]);
 
   const available = useMemo(() => (pack?.words || []).filter((w) => !w.isAdded), [pack]);
   const allSelected = available.length > 0 && selected.size === available.length;
@@ -63,8 +73,8 @@ function PackWordsModal({ packId, isOpen, onClose, onAdd, isAdding }) {
             <Flex justify="space-between" align="center" mt={3} gap={3}>
               <Text fontSize="13px" color="ink.500" fontWeight={600}>
                 {available.length
-                  ? `${pack.words.length - available.length} / ${pack.words.length} kelime listende`
-                  : "Bu paketin tüm kelimeleri listende"}
+                  ? `${pack.words.length - available.length} / ${pack.words.length} kelime ${addedSummary}`
+                  : `Bu paketin tüm kelimeleri ${addedSummary}`}
               </Text>
               {available.length > 0 && (
                 <Button size="sm" variant="ghost" onClick={toggleAll}>
@@ -110,7 +120,7 @@ function PackWordsModal({ packId, isOpen, onClose, onAdd, isAdding }) {
                         {(WORD_TYPE_LABELS[w.type] || w.type).toLocaleUpperCase("tr-TR")}
                       </Text>
                       {w.isAdded && (
-                        <Text fontSize="11px" fontWeight={700} color="success.600">Listende</Text>
+                        <Text fontSize="11px" fontWeight={700} color="success.600">{addedLabel}</Text>
                       )}
                     </Flex>
                     <Text fontSize="14px" color="ink.600">{w.description}</Text>

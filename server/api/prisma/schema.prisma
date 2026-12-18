@@ -148,6 +148,11 @@ model Media {
 
   mediaWords MediaWord[]
   createdAt  DateTime    @default(now())
+
+  // Hazır dizi/film paketinden oluşturulduysa paketin kimliği (data/mediaPacks.js).
+  packId String?
+
+  @@unique([userId, packId])
 }
 
 model MediaWord {
