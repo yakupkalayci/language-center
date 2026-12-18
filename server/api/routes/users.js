@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt");
 const is = require("is_js");
 const config = require("../config");
 const prisma = require('../lib/prismaClient');
+const { getDailyReview } = require("../lib/review");
 const Enum = require("../config/Enum");
 const jwt = require("jwt-simple");
 const rateLimit = require("express-rate-limit");
@@ -132,40 +133,9 @@ router.post("/login", limiter(10), async (req, res) => {
 
     let token = jwt.encode(payload, config.JWT.SECRET);
 
-    // Check For Daily Learning Words Modal Shown
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const learnedWordCount = await prisma.learnedWord.count({
-      where: {
-        userId: user.id,
-        learnedAt: {
-          gte: startOfToday,
-          lte: new Date()
-        }
-      },
-    });
-
-    const wordCount = await prisma.word.count({
-      where: {
-        userId: user.id,
-      }
-    });
-
-    const dailySessionWordCount = await prisma.dailySession.count({
-      where: {
-        userId: user.id,
-        date: startOfToday
-      }
-    });
-
-    let showDailyLearningWordModal = false;
-    if (learnedWordCount) {
-      if(learnedWordCount !== dailySessionWordCount) {
-        showDailyLearningWordModal = true;
-      }
-    } else if(wordCount) {
-      showDailyLearningWordModal = true;
-    }
+    // Bugün tekrar bekleyen kelime varsa girişte tekrar penceresi açılır.
+    const { words: pendingReviewWords } = await getDailyReview(user.id);
+    const showDailyLearningWordModal = pendingReviewWords.length > 0;
 
     const updateUser = await prisma.user.update({
       where: { id: user.id },

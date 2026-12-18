@@ -4,6 +4,7 @@ const Enum = require("../config/Enum");
 const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
+const { getDailyReview, recordReview } = require("../lib/review");
 
 const router = express.Router();
 
@@ -170,103 +171,39 @@ router.delete("/:id", auth.authenticate(), async (req, res) => {
 
 router.get("/daily-learning", auth.authenticate(), async (req, res) => {
   try {
-    const userId = req.user.id;
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: { settings: true }
-    });
-
-    const dailyWordCount = user.settings.dailyWordCount;
-
-    const words = await prisma.word.findMany({
-      where: { 
-        userId,
-        learnedWords: {
-          none: {
-            userId
-          }
-        }
-      },
-      take: dailyWordCount || 5
-    });
-
-    if (words.length) {
-      await prisma.dailySession.createMany({
-        data: words.map(word => ({
-          userId,
-          wordId: word.id,
-          date: startOfToday,
-        })),
-        skipDuplicates: true,
-      });
-    }
-
-    res.json(Response.successResponse({ words }));
+    const { words, stats } = await getDailyReview(req.user.id);
+    res.json(Response.successResponse({ words, stats }));
   } catch (err) {
     const errorResponse = Response.errorResponse(err);
     res.status(errorResponse.code).json(errorResponse);
   }
 });
 
+// Günlük tekrardaki cevap. body.remembered: true = "Biliyorum", false = "Tekrar göster".
+// Eski istemciler gövde göndermez; o durumda "Biliyorum" sayılır.
 router.post("/daily-learning/:id/mark-learned", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const wordId = req.params.id;
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const endOfToday = new Date();
-    endOfToday.setHours(23, 59, 59, 999);
+    const remembered = req.body?.remembered !== false;
 
-    await prisma.learnedWord.upsert({
-      where: {
-        userId_wordId: {
-          userId,
-          wordId
-        },
-      },
-      update: {},
-      create: {
-        userId,
-        wordId
-      },
-    });
+    const next = await recordReview(userId, req.params.id, remembered);
+    if (!next) {
+      throw new CustomError(Enum.HTTPS_CODES.NOT_FOUND, "Bulunamadı", "Kelime bulunamadı.");
+    }
 
-    const learnedWordCount = await prisma.learnedWord.count({
-      where: {
-        userId,
-        learnedAt: {
-          gte: startOfToday,
-          lte: endOfToday
-        }
-      },
-    });
-
-    const dailySessionWordCount = await prisma.dailySession.count({
-      where: {
-        userId,
-        date: startOfToday
-      }
-    });
-
-    if (learnedWordCount === dailySessionWordCount) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          settings: {
-            update: {
-              showDailyLearningWordModal: false,
-            }
-          },
-        },
+    const { words } = await getDailyReview(userId);
+    if (words.length === 0) {
+      await prisma.settings.update({
+        where: { userId },
+        data: { showDailyLearningWordModal: false },
       });
     }
 
     res.json(Response.successResponse({
       title: 'Kelime işaretlendi',
       message: 'Kelime başarıyla işaretlendi.',
+      nextReviewAt: next.nextReviewAt,
+      reviewStage: next.reviewStage,
     }));
   } catch (err) {
     const errorResponse = Response.errorResponse(err);
@@ -365,6 +302,12 @@ router.post("/:id/mark-unlearned", auth.authenticate(), async (req, res) => {
           wordId
         }
       }
+    });
+
+    // Öğrenilmedi işaretlenen kelime baştan, hemen tekrara girer.
+    await prisma.word.updateMany({
+      where: { id: wordId, userId },
+      data: { reviewStage: 0, nextReviewAt: new Date() },
     });
 
     res.json(Response.successResponse({

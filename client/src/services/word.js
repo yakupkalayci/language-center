@@ -40,10 +40,11 @@ export async function getDailyLearningWords() {
     return api('GET', url);
 }
 
-export async function markWordAsLearned(wordId) {
+// remembered: true = "Biliyorum", false = "Tekrar göster"
+export async function markWordAsLearned(wordId, remembered = true) {
     const url = ENDPOINTS.WORDS.MARK_WORD_AS_LEARNED.replace(':id', wordId);
-    const res = await api('POST', url);
-    trackEvent('word_learned');
+    const res = await api('POST', url, { remembered });
+    trackEvent(remembered ? 'word_learned' : 'word_forgotten');
     return res;
 }
 
