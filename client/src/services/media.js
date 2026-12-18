@@ -1,4 +1,5 @@
 import { api } from './api';
+import { trackEvent } from '../utils/analytics';
 
 export async function fetchMediaList() {
   const res = await api('GET', '/media');
@@ -7,6 +8,7 @@ export async function fetchMediaList() {
 
 export async function createMedia(payload) {
   const res = await api('POST', '/media', payload);
+  trackEvent('media_created');
   return res.data.data.media;
 }
 
@@ -33,6 +35,7 @@ export async function fetchMediaWords(id, pageIndex = 1, pageSize = 10) {
 
 export async function createMediaWord(id, payload) {
   const res = await api('POST', `/mediawords/${id}/words`, payload);
+  trackEvent('word_added', { source: 'media' });
   return res.data.data.word;
 }
 
