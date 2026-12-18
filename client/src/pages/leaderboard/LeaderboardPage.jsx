@@ -97,7 +97,8 @@ function LeaderboardPage() {
               </Flex>
               <Text mt={3} fontSize="13px" color="ink.500">
                 Düzenlilik en çok puanı getirir. Günde en fazla {scoring.dailyCap} yeni kelime ve {scoring.dailyCap} tekrar
-                sayılır. Listede yalnızca adın ve soyadının baş harfi görünür.
+                sayılır. Hazır paketlerden eklenen kelimeler ekleme puanı getirmez, ama tekrar ettikçe puan
+                kazandırır. Listede yalnızca adın ve soyadının baş harfi görünür.
               </Text>
             </Box>
           )}

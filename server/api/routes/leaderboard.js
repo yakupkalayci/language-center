@@ -46,7 +46,8 @@ async function getScores(days) {
              LEAST(COUNT(*), ${SCORING.dailyCap}::int) AS added,
              0::bigint AS reviewed
       FROM "Word" w, bounds b
-      WHERE w."createdAt" >= b.start_utc
+      -- Hazır paketten toplu eklenen kelimeler puan getirmez.
+      WHERE w."createdAt" >= b.start_utc AND w."packId" IS NULL
       GROUP BY 1, 2
     ),
     reviewed AS (
