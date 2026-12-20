@@ -210,9 +210,11 @@ Never commit real secrets or production connection strings. The repository ignor
 - Passport JWT middleware loads the current user from the database for every authenticated request.
 - Login, registration, contact submission, and account-setting operations use IP-based rate limiting. Login, registration, and contact submission are limited to 10 requests per 15 minutes; the general limiter defaults to 100 per 15 minutes.
 - The contact payload is validated with Zod.
+- The learner client's nginx sends a Content-Security-Policy and other security headers (`client/nginx.conf`). Update its `connect-src`/`script-src` when the API or analytics domain changes; inline scripts are not allowed.
+- The dashboard sends anti-framing headers (`dashboard/next.config.ts`); its proxy route handlers validate IDs and never expose tokens to browser JavaScript. User deletion uses `DELETE`.
 - User-owned records use cascading deletion in the database.
 
-The learner client initializes its session through `/users/me`; on an expired access token it calls `/users/refresh` and retries. Zustand persists non-sensitive user profile/settings data in local storage, while authentication tokens remain in `httpOnly` cookies.
+The learner client initializes its session through `/users/me`; on a `401` its axios interceptor calls `/users/refresh` once (concurrent requests share that single refresh) and retries the request. Zustand persists non-sensitive user profile/settings data in local storage, while authentication tokens remain in `httpOnly` cookies.
 
 ## REST API
 
@@ -418,7 +420,7 @@ language-center/
 - Every admin endpoint except login/logout requires the `ADMIN` role (`403` otherwise). Admins cannot delete or demote themselves.
 - User-owned records (words, media, media words) are always mutated with the current user's ID in the filter; request bodies are whitelisted so `userId`, `role`, `reviewStage`, etc. cannot be set by clients.
 - Errors use one envelope: `{ status: "error", code, error: { title, description } }`. Missing records return `404`, duplicates `409`, invalid fields `400`.
-- The dashboard still deletes users with `GET /admin/users/delete-user/:userId`; `DELETE /admin/users/:userId` is available for moving it over.
+- The dashboard deletes users with `DELETE /admin/users/:userId`; the old `GET /admin/users/delete-user/:userId` route is kept only for older dashboard builds.
 - There is no root workspace package, CI workflow, seed script, or automated test suite at present.
 
 

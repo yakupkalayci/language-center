@@ -8,7 +8,7 @@ const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
 const { parsePagination, sendError } = require("../lib/http");
-const { issueSession, clearSessionCookies } = require("../lib/session");
+const { issueSession, clearSessionCookies, wantsTokensInBody } = require("../lib/session");
 
 const router = express.Router();
 
@@ -65,9 +65,10 @@ router.post("/login", limiter(10), async (req, res) => {
         }
 
         const { password: _, ...userData } = user;
-        const { accessToken, refreshToken } = await issueSession(res, user.id);
+        const tokens = await issueSession(res, user.id);
 
-        res.json({ status: "success", userData, accessToken, refreshToken });
+        // Token'lar httpOnly çerezde; gövdede yalnızca mobil istemciye döner.
+        res.json({ status: "success", userData, ...(wantsTokensInBody(req) ? tokens : {}) });
     } catch (err) {
         sendError(res, err);
     }

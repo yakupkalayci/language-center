@@ -19,7 +19,7 @@ function UsersCard({ type }: { type: 'page' | 'card' }) {
       setIsDeletingUser(true);
       setDeletingUserId(id);
 
-      const response = await fetch(`/api/delete-user?userId=${id}`);
+      const response = await fetch(`/api/delete-user?userId=${encodeURIComponent(id)}`, { method: "DELETE" });
       if (!response.ok) {
         throw new Error("Bilinmeyen bir hata oluştu.");
       }
@@ -42,7 +42,7 @@ function UsersCard({ type }: { type: 'page' | 'card' }) {
       setIsAdminToggling(true);
       setAdminToggleUserId(id);
 
-      const response = await fetch(`/api/toggle-admin-role?userId=${id}`, { method: 'PUT' });
+      const response = await fetch(`/api/toggle-admin-role?userId=${encodeURIComponent(id)}`, { method: "PUT" });
       if (!response.ok) {
         throw new Error("Bilinmeyen bir hata oluştu.");
       }
