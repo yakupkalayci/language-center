@@ -8,16 +8,24 @@ require('dotenv').config();
 
 var app = express();
 
+// Ters proxy (nginx, load balancer) arkasında gerçek istemci IP'si X-Forwarded-For'dan
+// okunur; aksi halde rate limit tüm kullanıcıları tek IP sayar. Örn: TRUST_PROXY=1
+if (process.env.TRUST_PROXY) {
+  const hops = Number(process.env.TRUST_PROXY);
+  app.set('trust proxy', Number.isNaN(hops) ? process.env.TRUST_PROXY : hops);
+}
+
 // CORS
-const allowedOrigins = process.env.CORS_ORIGINS.split(",");
+const allowedOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
+    // Origin göndermeyen istemciler (mobil uygulama, sunucu-sunucu) CORS'tan etkilenmez.
+    // İzinsiz tarayıcı kaynaklarına CORS başlığı eklenmez; tarayıcı yanıtı engeller.
+    callback(null, !origin || allowedOrigins.includes(origin));
   },
   credentials: true,
 }));
@@ -37,15 +45,22 @@ app.use(function(req, res, next) {
   next(createError(404));
 });
 
-// error handler
+// error handler: API olduğu için her zaman JSON döner (view engine yok).
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  if (res.headersSent) return next(err);
 
-  // render the error page
-  res.status(err.status || 500);
-  res.render('error');
+  const isDev = req.app.get('env') === 'development';
+  res.status(status).json({
+    status: 'error',
+    code: status,
+    error: {
+      title: status === 404 ? 'Bulunamadı' : status < 500 ? 'Hatalı istek' : 'Sunucu hatası',
+      // 4xx mesajları (ör. bozuk JSON) güvenli; 5xx ayrıntıları yalnızca geliştirmede.
+      description: status < 500 || isDev ? err.message : 'Beklenmeyen bir hata oluştu.',
+    },
+  });
 });
 
 module.exports = app;

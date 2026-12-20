@@ -193,6 +193,7 @@ No automated test suite is currently configured.
 | `TOKEN_EXPIRE_TIME` | API | No | Access-token lifetime in seconds; defaults to `900` |
 | `REFRESH_TOKEN_EXPIRE_TIME` | API | No | Refresh-token lifetime in seconds; defaults to `604800` |
 | `BCRYPT_SALT_ROUNDS` | API | No | Password hashing cost; defaults to `10` |
+| `TRUST_PROXY` | API | No | Express `trust proxy` value (e.g. `1`) when the API runs behind a reverse proxy, so rate limiting sees real client IPs |
 | `VITE_API_URL` | Client | Yes | Complete API base URL, including `/api` |
 | `NEXT_PUBLIC_API_BASE_URL` | Dashboard | Yes | Complete Express API base URL, including `/api` |
 
@@ -203,8 +204,9 @@ Never commit real secrets or production connection strings. The repository ignor
 - Passwords are hashed with bcrypt.
 - Access and refresh JWTs are stored in `httpOnly` cookies named `access_token` and `refresh_token`.
 - Protected API endpoints also accept a bearer access token through `Authorization: Bearer <token>`.
+- Mobile clients send `X-Client-Type: mobile` on `/users/login` and `/users/refresh`; the response then also contains `accessToken`, `refreshToken`, and `accessTokenExpiresIn` (seconds) in the body. Send the access token as a bearer token and refresh with `body.refresh_token`. Browser requests without the header keep tokens in `httpOnly` cookies only.
 - Cookies use `SameSite=Lax`; `Secure` is enabled in production.
-- Refresh tokens are persisted in PostgreSQL, rotated on refresh, and revoked on logout. Reuse of a revoked token revokes all refresh tokens for that user.
+- Refresh tokens are persisted in PostgreSQL, rotated on refresh, and revoked on logout. Reuse of a revoked token revokes all refresh tokens for that user, unless the user rotated a token within the last 30 seconds (treated as a concurrent refresh and only that request is rejected).
 - Passport JWT middleware loads the current user from the database for every authenticated request.
 - Login, registration, contact submission, and account-setting operations use IP-based rate limiting. Login, registration, and contact submission are limited to 10 requests per 15 minutes; the general limiter defaults to 100 per 15 minutes.
 - The contact payload is validated with Zod.
@@ -235,7 +237,7 @@ All paths below are relative to `/api`. Unless marked **Public**, an endpoint re
 | `PATCH` | `/users/update-profile` | User | Update first name, last name, or email |
 | `PATCH` | `/users/update-password` | User | Validate current password and set a new password |
 | `PUT` | `/users/update-settings` | User | Update `dailyWordCount`, `accentChoice`, and `showOnLeaderboard` |
-| `DELETE` | `/users/delete/:userId` | User | Delete a user account |
+| `DELETE` | `/users/delete/:userId` | User | Delete the caller's own account (`:userId` must be the caller) |
 
 New passwords must be at least eight characters and include an uppercase letter, lowercase letter, number, and one of `@$!%*?&`.
 
@@ -301,7 +303,8 @@ Score = active days × 10 + words added × 2 + words reviewed × 1, where an act
 | `POST` | `/admin/logout` | Revoke refresh token and clear cookies |
 | `GET` | `/admin/me` | Return the authenticated admin session |
 | `GET` | `/admin/users` | Paginated user list |
-| `GET` | `/admin/users/delete-user/:userId` | Delete a user (current API contract) |
+| `GET` | `/admin/users/delete-user/:userId` | Delete a user (kept for the dashboard proxy) |
+| `DELETE` | `/admin/users/:userId` | Delete a user |
 | `PUT` | `/admin/users/toggle-admin-role/:userId` | Toggle `ADMIN` membership |
 | `GET` | `/admin/feedbacks` | Paginated contact-message list |
 
@@ -412,9 +415,10 @@ language-center/
 
 - The UI language is primarily Turkish; stored vocabulary is designed for English-to-Turkish study.
 - Media routes and UI exist, although the media dashboard card is currently commented out in the learner dashboard; the page remains reachable from its route.
-- Admin API operations are authenticated with the common JWT middleware. The admin role is checked during admin login, but individual admin endpoints do not perform an additional role check after authentication.
-- Some update/delete handlers identify the record by its ID without consistently including the current user's ID in the mutation filter. Treat authorization hardening as a priority before a public production launch.
-- The admin user-delete operation currently uses `GET`; changing it to `DELETE` would improve HTTP semantics and should be coordinated between the dashboard proxy and Express route.
+- Every admin endpoint except login/logout requires the `ADMIN` role (`403` otherwise). Admins cannot delete or demote themselves.
+- User-owned records (words, media, media words) are always mutated with the current user's ID in the filter; request bodies are whitelisted so `userId`, `role`, `reviewStage`, etc. cannot be set by clients.
+- Errors use one envelope: `{ status: "error", code, error: { title, description } }`. Missing records return `404`, duplicates `409`, invalid fields `400`.
+- The dashboard still deletes users with `GET /admin/users/delete-user/:userId`; `DELETE /admin/users/:userId` is available for moving it over.
 - There is no root workspace package, CI workflow, seed script, or automated test suite at present.
 
 
