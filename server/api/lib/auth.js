@@ -2,6 +2,7 @@ const passport = require("passport");
 const { ExtractJwt, Strategy } = require("passport-jwt");
 const config = require("../config");
 const prisma = require('./prismaClient');
+const Enum = require("../config/Enum");
 
 module.exports = function () {
     const cookieExtractor = function(req) {
@@ -44,6 +45,19 @@ module.exports = function () {
         },
         authenticate: function () {
             return passport.authenticate("jwt", { session: false });
+        },
+        // authenticate()'ten sonra kullanılır: yalnızca ADMIN rolündeki kullanıcıları geçirir.
+        requireAdmin: function () {
+            return function (req, res, next) {
+                if (req.user && Array.isArray(req.user.role) && req.user.role.includes(Enum.ROLES.ADMIN)) {
+                    return next();
+                }
+                return res.status(Enum.HTTPS_CODES.FORBIDDEN).json({
+                    status: 'error',
+                    code: Enum.HTTPS_CODES.FORBIDDEN,
+                    error: { title: 'Yetkisiz', description: 'Bu işlem için yönetici yetkisi gerekiyor.' },
+                });
+            };
         },
     };
 };

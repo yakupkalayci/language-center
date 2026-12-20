@@ -2,7 +2,7 @@ const express = require('express');
 const prisma = require('../lib/prismaClient');
 const rateLimit = require('express-rate-limit');
 const Response = require('../lib/Response');
-const auth = require('../lib/auth')();
+const { sendError } = require('../lib/http');
 const { validate } = require("../middlewares/validate");
 const { contactSchema } = require("../validators/contact.validator");
 
@@ -15,7 +15,11 @@ const limiter = (max) => {
         max: max ?? 100,
         standardHeaders: true,
         legacyHeaders: false,
-        message: "Too many requests from this IP, please try again later.",
+        message: {
+            status: "error",
+            code: 429,
+            error: { title: "Çok fazla istek", description: "Lütfen biraz sonra tekrar deneyin." },
+        },
     });
 };
 
@@ -26,8 +30,7 @@ router.post("/", limiter(10), validate(contactSchema), async (req, res) => {
         });
         res.json(Response.successResponse({ contact }));
     } catch (error) {
-        const errorResponse = Response.errorResponse(error);
-        res.status(errorResponse.code).json(errorResponse);
+        sendError(res, error);
     }
 });
 

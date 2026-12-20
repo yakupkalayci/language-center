@@ -5,10 +5,19 @@ const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
 const { getDailyReview, recordReview } = require("../lib/review");
+const { parsePagination, sendError } = require("../lib/http");
+const { parseWordBody } = require("../lib/wordInput");
 
 const router = express.Router();
 
 const MAX_SEARCH_LENGTH = 100;
+
+// Tarih sorgu parametresini doğrular.
+const parseDateParam = (value) => {
+  if (typeof value !== "string" || !value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
 
 // ?search= değerini kelime, açıklama ve benzer kelimelerde (büyük/küçük harf
 // duyarsız) arayan Prisma koşuluna çevirir. Boş aramada null döner.
@@ -52,24 +61,22 @@ router.get("/random", auth.authenticate(), async (req, res) => {
 
     res.json(Response.successResponse({ words, total }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
 router.get("/", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const page = Number(req.query.pageIndex) || 1;
-    const pageSize = Number(req.query.pageSize) || 10;
+    const { page, pageSize, skip } = parsePagination(req.query);
     const dateType = req.query.dateType;
-
-    const skip = (page - 1) * pageSize;
 
     // timezone-aware boundaries
     // client can pass tzOffset in minutes (the value returned by new Date().getTimezoneOffset())
     // example: for UTC+3 tzOffset === -180
-    const tzOffset = Number(req.query.tzOffset) || 0;
+    // Geçerli aralık: UTC-14 .. UTC+14
+    const rawOffset = Number(req.query.tzOffset);
+    const tzOffset = Number.isFinite(rawOffset) && Math.abs(rawOffset) <= 14 * 60 ? rawOffset : 0;
     const tzMs = tzOffset * 60 * 1000;
 
     let startDate;
@@ -141,27 +148,27 @@ router.get("/", auth.authenticate(), async (req, res) => {
       }
     }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
 router.post("/", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const data = { userId, ...req.body };
-    
-    await prisma.word.create({
-      data
-    });
+    const data = { ...parseWordBody(req.body), userId };
+
+    const word = await prisma.word.create({ data });
 
     res.json(Response.successResponse({
-      title: 'Kelime eklendi'
+      title: 'Kelime eklendi',
+      word,
     }));
 
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    if (err?.code === "P2002") {
+      return sendError(res, new CustomError(Enum.HTTPS_CODES.CONFLICT, "Kelime zaten var", "Bu kelime listende zaten bulunuyor."));
+    }
+    sendError(res, err);
   }
 });
 
@@ -169,18 +176,17 @@ router.put("/:id", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const wordId = req.params.id;
-    const wordData = req.body;
+    const wordData = parseWordBody(req.body, { partial: true });
     const updatedWord = await prisma.word.update({
-      where: {userId, id:wordId},
+      where: { userId, id: wordId },
       data: wordData
     });
 
     res.json(Response.successResponse({
       updatedWord
     }));
-  } catch(err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+  } catch (err) {
+    sendError(res, err);
   }
 });
 
@@ -194,8 +200,7 @@ router.delete("/:id", auth.authenticate(), async (req, res) => {
     res.status(Enum.HTTPS_CODES.OK)
       .json(Response.successResponse({ title: "Kelime silindi", message: "Kelime başarıyla silindi." }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -204,8 +209,7 @@ router.get("/daily-learning", auth.authenticate(), async (req, res) => {
     const { words, stats } = await getDailyReview(req.user.id);
     res.json(Response.successResponse({ words, stats }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -236,33 +240,27 @@ router.post("/daily-learning/:id/mark-learned", auth.authenticate(), async (req,
       reviewStage: next.reviewStage,
     }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
 router.get("/learned", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const page = Number(req.query.pageIndex) || 1;
-    const pageSize = Number(req.query.pageSize) || 10;
+    const { page, pageSize, skip } = parsePagination(req.query);
 
-    const startDate = req.query.startDate;
-    const endDate = req.query.endDate;
+    const start = parseDateParam(req.query.startDate);
+    const end = parseDateParam(req.query.endDate);
 
-    if (!startDate || !endDate) {
+    if (!start || !end) {
       throw new CustomError(
         Enum.HTTPS_CODES.BAD_REQUEST,
         "Hata.",
-        "Başlangıç ve bitiş tarihi girilmesi zorunludur."
+        "Geçerli bir başlangıç ve bitiş tarihi girilmesi zorunludur."
       );
     }
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
     end.setHours(23,59,59,999);
-
-    const skip = (page - 1) * pageSize;
 
     const searchFilter = buildWordSearch(req.query.search);
     // Arama yalnızca listeyi daraltır; günlük grafik tüm aralığı göstermeye devam eder.
@@ -315,8 +313,7 @@ router.get("/learned", auth.authenticate(), async (req, res) => {
       dailyCounts,
     }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -345,8 +342,7 @@ router.post("/:id/mark-unlearned", auth.authenticate(), async (req, res) => {
       message: 'Kelime başarıyla öğrenilmedi olarak işaretlendi.',
     }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 

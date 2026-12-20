@@ -1,70 +1,86 @@
 const express = require('express');
 const prisma = require('../lib/prismaClient');
+const Enum = require('../config/Enum');
 const Response = require('../lib/Response');
+const CustomError = require('../lib/Error');
 const auth = require('../lib/auth')();
+const { parsePagination, sendError } = require('../lib/http');
+const { parseWordBody } = require('../lib/wordInput');
 
 const router = express.Router();
 
-// GET /media/:id/words
+const notFound = () =>
+  new CustomError(Enum.HTTPS_CODES.NOT_FOUND, 'Bulunamadı', 'Koleksiyon bulunamadı.');
+
+// Koleksiyonun bu kullanıcıya ait olduğunu doğrular.
+const assertOwnMedia = async (mediaId, userId) => {
+  const media = await prisma.media.findFirst({ where: { id: mediaId, userId }, select: { id: true } });
+  if (!media) throw notFound();
+};
+
+// GET /mediaWords/:id/words
 router.get('/:id/words', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
-    const page = Number(req.query.pageIndex) || 1;
-    const pageSize = Number(req.query.pageSize) || 10;
-    const skip = (page - 1) * pageSize;
+    const { page, pageSize, skip } = parsePagination(req.query);
 
     const [words, total] = await Promise.all([
       prisma.mediaWord.findMany({ where: { mediaId, userId }, skip, take: pageSize, orderBy: { createdAt: 'desc' } }),
       prisma.mediaWord.count({ where: { mediaId, userId } })
     ]);
 
-    res.json(Response.successResponse({ words, pagination: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) } }));
+    const totalPages = Math.ceil(total / pageSize);
+    res.json(Response.successResponse({
+      words,
+      pagination: { total, page, pageSize, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
-// POST /media/:id/words
+// POST /mediaWords/:id/words
 router.post('/:id/words', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
-    const data = { userId, mediaId, ...req.body };
-    const created = await prisma.mediaWord.create({ data });
+    const data = parseWordBody(req.body);
+    await assertOwnMedia(mediaId, userId);
+    const created = await prisma.mediaWord.create({ data: { ...data, userId, mediaId } });
     res.json(Response.successResponse({ word: created }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    if (err?.code === 'P2002') {
+      return sendError(res, new CustomError(Enum.HTTPS_CODES.CONFLICT, 'Kelime zaten var', 'Bu kelime koleksiyonda zaten bulunuyor.'));
+    }
+    sendError(res, err);
   }
 });
 
-// PUT /media/:id/words/:wordId
+// PUT /mediaWords/:id/words/:wordId
 router.put('/:id/words/:wordId', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
     const wordId = req.params.wordId;
-    const updated = await prisma.mediaWord.update({ where: { id: wordId }, data: req.body });
+    const data = parseWordBody(req.body, { partial: true });
+    const updated = await prisma.mediaWord.update({ where: { id: wordId, mediaId, userId }, data });
     res.json(Response.successResponse({ word: updated }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
-// DELETE /media/:id/words/:wordId
+// DELETE /mediaWords/:id/words/:wordId
 router.delete('/:id/words/:wordId', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
     const wordId = req.params.wordId;
-    await prisma.mediaWord.delete({ where: { id: wordId } });
+    await prisma.mediaWord.delete({ where: { id: wordId, mediaId, userId } });
     res.json(Response.successResponse({ message: 'deleted' }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 

@@ -1,9 +1,39 @@
 const express = require('express');
 const prisma = require('../lib/prismaClient');
+const Enum = require('../config/Enum');
 const Response = require('../lib/Response');
+const CustomError = require('../lib/Error');
 const auth = require('../lib/auth')();
+const { sendError } = require('../lib/http');
 
 const router = express.Router();
+
+const TITLE_MAX_LENGTH = 200;
+const IMAGE_MAX_LENGTH = 2000;
+
+const notFound = () => new CustomError(Enum.HTTPS_CODES.NOT_FOUND, 'Bulunamadı', 'Koleksiyon bulunamadı.');
+
+// Yalnızca title ve image yazılabilir; userId / packId istemciden alınmaz.
+const parseMediaBody = (body, { partial = false } = {}) => {
+  const data = {};
+  const { title, image } = body || {};
+
+  if (title !== undefined || !partial) {
+    if (typeof title !== 'string' || !title.trim() || title.trim().length > TITLE_MAX_LENGTH) {
+      throw new CustomError(Enum.HTTPS_CODES.BAD_REQUEST, 'Hatalı istek', 'Geçerli bir başlık giriniz.');
+    }
+    data.title = title.trim();
+  }
+
+  if (image !== undefined) {
+    if (image !== null && (typeof image !== 'string' || image.length > IMAGE_MAX_LENGTH)) {
+      throw new CustomError(Enum.HTTPS_CODES.BAD_REQUEST, 'Hatalı istek', 'Geçersiz görsel adresi.');
+    }
+    data.image = image ? image.trim() : null;
+  }
+
+  return data;
+};
 
 router.get('/', auth.authenticate(), async (req, res) => {
   try {
@@ -11,20 +41,18 @@ router.get('/', auth.authenticate(), async (req, res) => {
     const items = await prisma.media.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } });
     res.json(Response.successResponse({ medias: items }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
 router.post('/', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
-    const { title, image } = req.body;
-    const created = await prisma.media.create({ data: { title, image: image || null, userId } });
+    const data = parseMediaBody(req.body);
+    const created = await prisma.media.create({ data: { image: null, ...data, userId } });
     res.json(Response.successResponse({ media: created }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -32,11 +60,12 @@ router.put('/:id', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
-    const updated = await prisma.media.update({where: {id: mediaId}, data: {userId, ...req.body}});
+    const data = parseMediaBody(req.body, { partial: true });
+    // where'de userId: kullanıcı yalnızca kendi koleksiyonunu güncelleyebilir.
+    const updated = await prisma.media.update({ where: { id: mediaId, userId }, data });
     res.json(Response.successResponse({ media: updated }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -45,11 +74,10 @@ router.get('/:id', auth.authenticate(), async (req, res) => {
     const userId = req.user.id;
     const id = req.params.id;
     const media = await prisma.media.findFirst({ where: { id, userId } });
-    if (!media) return res.status(404).json(Response.errorResponse(new Error('Not found')));
+    if (!media) throw notFound();
     res.json(Response.successResponse({ media }));
   } catch (err) {
-    const errorResponse = Response.errorResponse(err);
-    res.status(errorResponse.code).json(errorResponse);
+    sendError(res, err);
   }
 });
 
@@ -57,10 +85,10 @@ router.delete('/:id', auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
     const mediaId = req.params.id;
-    await prisma.media.delete({where: {id: mediaId}});
+    await prisma.media.delete({ where: { id: mediaId, userId } });
     res.json(Response.successResponse({ message: 'deleted' }));
-  } catch(err) {
-
+  } catch (err) {
+    sendError(res, err);
   }
 });
 
