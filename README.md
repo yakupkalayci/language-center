@@ -53,6 +53,7 @@ Browser
 | --- | --- | --- | --- |
 | Learner client | `client/` | React 18, Vite 6, Chakra UI 2 | Public site and authenticated learning experience |
 | API | `server/api/` | Node.js, Express 4, Prisma 6 | Authentication, business logic, and persistence |
+| Mobile app | `mobile/` | Expo (React Native), TypeScript, Expo Router | iOS and Android learner app (in progress) |
 | Admin dashboard | `dashboard/` | Next.js 15, React 19, TypeScript, Tailwind CSS 4 | User and feedback administration |
 | Database | `docker-compose.yaml` | PostgreSQL 15 | Local relational data store |
 
@@ -162,6 +163,20 @@ npm run dev -- -p 3001
 ```
 
 Open `http://localhost:3001`. The backend only accepts users whose `role` array contains `ADMIN`; after registering a user, assign that role directly in the database (for example with `npx prisma studio`) to create the first administrator.
+
+## Mobile app
+
+`mobile/` contains an Expo (React Native) app for iOS and Android. See [mobile/README.md](mobile/README.md) for setup and commands. The app talks to the API with the `X-Client-Type: mobile` header and keeps tokens in the device's secure storage (Keychain / Keystore).
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Scaffold, theme, fonts, UI component set | Done |
+| 2 | Login, registration, token refresh, logout | Pending |
+| 3 | Tabs, menu sheet, home screen | Pending |
+| 4 | Word lists, search, add and edit | Pending |
+| 5 | Daily review, learned words and chart | Pending |
+| 6 | The five word games | Pending |
+| 7 | Leaderboard, packs, media, settings, profile, release prep | Pending |
 
 ## Available scripts
 

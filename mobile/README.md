@@ -1,0 +1,49 @@
+# My Language Center — Mobil uygulama
+
+iOS ve Android için Expo (React Native) uygulaması. Planı ve aşamaları kök [README](../README.md#mobile-app) dosyasında bulabilirsin.
+
+## Kurulum
+
+```bash
+cd mobile
+npm install
+cp .env.example .env   # EXPO_PUBLIC_API_URL'i ayarla
+```
+
+API'nin çalışıyor olması gerekir (kök README, "Local development").
+
+| Ortam | `EXPO_PUBLIC_API_URL` |
+| --- | --- |
+| iOS Simulator | `http://localhost:3000/api` |
+| Android Emulator | `http://10.0.2.2:3000/api` |
+| Gerçek cihaz | `http://<bilgisayarın-yerel-IP'si>:3000/api` |
+
+## Çalıştırma
+
+```bash
+npx expo run:ios       # development build (Xcode gerekir)
+npx expo run:android   # Android Studio + SDK gerekir
+npx expo start         # Metro'yu başlatır
+```
+
+Android SDK kurulu değilse Expo'nun bulut derlemesi kullanılabilir: `npx eas-cli@latest build --profile preview --platform android`.
+
+## Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `npm run lint` | ESLint (`eslint-config-expo`) |
+| `npm run typecheck` | TypeScript kontrolü |
+| `npm test` | Jest (`jest-expo`) |
+
+## Yapı
+
+```text
+src/
+├── app/              # Expo Router ekranları (her dosya bir ekran)
+├── components/ui/    # AppText, Button, Card, Input, Badge, IconChip, Screen
+├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
+└── theme/            # client/src/theme/tokens.js'den türetilen RN stilleri ve fontlar
+```
+
+Tasarım token'larının tek kaynağı `client/src/theme/tokens.js` dosyasıdır. Metro bu klasörü izler (`metro.config.js`), değerler kopyalanmaz. Kurallar için [DESIGN.md](../DESIGN.md) dosyasına bak.
