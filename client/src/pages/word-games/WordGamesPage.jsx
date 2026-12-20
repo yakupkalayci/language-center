@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Container, SimpleGrid, Heading, Text, useDisclosure, useToast } from "@chakra-ui/react";
 import GameCard from "../../components/card/GameCard";
 import WordMatchingGameModal from "../../components/modal/game-modals/word-matching-game/WordMatchingGameModal";
@@ -6,7 +7,9 @@ import QuizGame from "../../components/games/QuizGame";
 import ListenWriteGame from "../../components/games/ListenWriteGame";
 import LetterGame from "../../components/games/LetterGame";
 import TrueFalseGame from "../../components/games/TrueFalseGame";
-import { getRandomWords } from "../../services/word";
+import NotEnoughWordsModal from "../../components/games/NotEnoughWordsModal";
+import WordModal from "../../components/modal/word-modal/WordModal";
+import { addWord, getRandomWords } from "../../services/word";
 
 const MATCHING_MAX_WORDS = 10;
 
@@ -50,27 +53,67 @@ const GAMES = [
 
 function WordGamesPage() {
   const toast = useToast();
+  const navigate = useNavigate();
   const [totalWords, setTotalWords] = useState(null);
+  const [blockedGame, setBlockedGame] = useState(null);
+  const [isSavingWord, setIsSavingWord] = useState(false);
+  const addWordModal = useDisclosure();
   const [openGame, setOpenGame] = useState(null);
   const [matchingWords, setMatchingWords] = useState([]);
   const [loadingGame, setLoadingGame] = useState(null);
   const matching = useDisclosure();
 
   // Kelime sayısını öğrenmek için tek kelimelik hafif istek.
-  useEffect(() => {
-    getRandomWords(1)
-      .then((res) => setTotalWords(res.data.data.total))
-      .catch(() => setTotalWords(null));
+  const refreshTotal = useCallback(async () => {
+    try {
+      const res = await getRandomWords(1);
+      const total = res.data.data.total;
+      setTotalWords(total);
+      return total;
+    } catch {
+      setTotalWords(null);
+      return null;
+    }
   }, []);
 
-  const warnNotEnough = (game) => {
-    toast({
-      title: "Yeterli kelime yok",
-      description: `${game.name} için listende en az ${game.minWords} kelime olmalı.`,
-      status: "info",
-      duration: 5000,
-      isClosable: true,
-    });
+  useEffect(() => {
+    refreshTotal();
+  }, [refreshTotal]);
+
+  const warnNotEnough = (game) => setBlockedGame(game);
+
+  // Uyarıdaki "Kelime ekle": sayfadan çıkmadan kelime ekleme penceresi.
+  const handleAddWordClick = () => {
+    addWordModal.onOpen();
+  };
+
+  const handleSaveWord = async (data) => {
+    try {
+      setIsSavingWord(true);
+      const res = await addWord(data);
+      if (res.data.status !== "success") return;
+      toast({ title: "Kelime eklendi", status: "success", duration: 2500 });
+      const total = await refreshTotal();
+      // Yeterli kelimeye ulaşıldıysa uyarıyı kapat; oyun artık açılabilir.
+      if (blockedGame && total !== null && total >= blockedGame.minWords) {
+        toast({
+          title: `${blockedGame.name} hazır`,
+          description: "Artık oynayabilirsin.",
+          status: "info",
+          duration: 3000,
+        });
+        setBlockedGame(null);
+      }
+    } catch (err) {
+      toast({
+        title: "Kelime eklenemedi",
+        description: err?.response?.data?.error?.description || "Bilinmeyen bir hata oluştu.",
+        status: "error",
+        duration: 4000,
+      });
+    } finally {
+      setIsSavingWord(false);
+    }
   };
 
   const openMatching = async (game) => {
@@ -135,6 +178,22 @@ function WordGamesPage() {
       <ListenWriteGame isOpen={openGame === "listen"} onClose={closeGame} />
       <LetterGame isOpen={openGame === "letters"} onClose={closeGame} />
       <TrueFalseGame isOpen={openGame === "truefalse"} onClose={closeGame} />
+
+      <NotEnoughWordsModal
+        game={blockedGame}
+        totalWords={totalWords}
+        isOpen={Boolean(blockedGame) && !addWordModal.isOpen}
+        onClose={() => setBlockedGame(null)}
+        onAddWord={handleAddWordClick}
+        onBrowsePacks={() => navigate("/kelime-paketleri")}
+      />
+      <WordModal
+        isOpen={addWordModal.isOpen}
+        onClose={addWordModal.onClose}
+        modalType="add"
+        handleSaveWord={handleSaveWord}
+        isActionLoading={isSavingWord}
+      />
     </Container>
   );
 }
