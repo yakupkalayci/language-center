@@ -18,6 +18,7 @@ My Language Center is a Turkish-language vocabulary learning platform for collec
 - A daily learning session based on each user's configured word count.
 - Mark-as-learned and mark-as-unlearned workflows.
 - Learned-word history with date filtering and a Recharts activity chart.
+- Five word games (matching, quick test, listen and write, letter scramble, true or false) that draw random words from the user's whole list.
 - Weekly and monthly leaderboard (top 20 plus your own rank) rewarding regular adding and reviewing, with an opt-out setting.
 - Browser text-to-speech pronunciation with American (`en-US`) or British (`en-GB`) voice preference.
 - Configurable daily word target and pronunciation accent.
@@ -246,6 +247,7 @@ New passwords must be at least eight characters and include an uppercase letter,
 | `POST` | `/words` | Create a word |
 | `PUT` | `/words/:id` | Update a word |
 | `DELETE` | `/words/:id` | Delete a word |
+| `GET` | `/words/random?count=N` | Up to `N` (1–50, default 10) random words from all of the user's words, plus `total`; used by the word games |
 | `GET` | `/words/daily-learning` | Get unlearned words up to the user's daily target and record today's session |
 | `POST` | `/words/daily-learning/:id/mark-learned` | Mark a daily word as learned |
 | `GET` | `/words/learned` | List learned words and daily counts; requires `startDate` and `endDate`, optional `search` (filters the list, not the daily counts) |

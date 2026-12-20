@@ -62,3 +62,8 @@ export async function getLearnedWords(pageIndex, pageSize, startDate, endDate, s
         ...(search ? { search } : {}),
     });
 }
+
+// Oyunlar için kullanıcının tüm kelimeleri arasından rastgele seçim.
+export async function getRandomWords(count) {
+    return api('GET', ENDPOINTS.WORDS.GET_RANDOM_WORDS, { count });
+}

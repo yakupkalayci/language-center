@@ -27,6 +27,36 @@ const buildWordSearch = (rawSearch) => {
   };
 };
 
+const MAX_RANDOM_WORDS = 50;
+
+// Oyunlar için: kullanıcının TÜM kelimeleri arasından rastgele en fazla `count` kelime.
+// total, kullanıcının toplam kelime sayısıdır (oyunların en az kelime kontrolü için).
+router.get("/random", auth.authenticate(), async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const requested = Number.parseInt(req.query.count, 10);
+    const count = Number.isFinite(requested)
+      ? Math.min(Math.max(requested, 1), MAX_RANDOM_WORDS)
+      : 10;
+
+    const [words, total] = await Promise.all([
+      prisma.$queryRaw`
+        SELECT "id", "word", "type", "description", "examples", "synonyms"
+        FROM "Word"
+        WHERE "userId" = ${userId}
+        ORDER BY random()
+        LIMIT ${count}
+      `,
+      prisma.word.count({ where: { userId } }),
+    ]);
+
+    res.json(Response.successResponse({ words, total }));
+  } catch (err) {
+    const errorResponse = Response.errorResponse(err);
+    res.status(errorResponse.code).json(errorResponse);
+  }
+});
+
 router.get("/", auth.authenticate(), async (req, res) => {
   try {
     const userId = req.user.id;
