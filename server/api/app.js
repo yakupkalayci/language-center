@@ -7,6 +7,7 @@ const cors = require('cors');
 require('dotenv').config();
 
 var app = express();
+app.disable('x-powered-by');
 
 // Ters proxy (nginx, load balancer) arkasında gerçek istemci IP'si X-Forwarded-For'dan
 // okunur; aksi halde rate limit tüm kullanıcıları tek IP sayar. Örn: TRUST_PROXY=1

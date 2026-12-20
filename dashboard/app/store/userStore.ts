@@ -24,14 +24,14 @@ export const useAuthStore = create<AuthStore>((set) => ({
     checkAuth: async () => {
         try {
             const res = await fetch("/api/me", { credentials: 'include' });
+            // 401 (oturum yok) ve 403 (admin değil) dahil her hatada oturum kapalı sayılır.
             if (!res.ok) {
-                if (res.status === 401) {
-                    set({
-                        isAuthenticated: false,
-                        user: null,
-                        loading: false,
-                    });
-                }
+                set({
+                    isAuthenticated: false,
+                    user: null,
+                    loading: false,
+                });
+                return;
             }
 
             const response = await res.json();
