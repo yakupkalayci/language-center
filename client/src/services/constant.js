@@ -12,6 +12,7 @@ export const ENDPOINTS = {
     WORDS: {
         GETWORDLIST: "/words",
         GET_DAILY_LEARNING_WORDS: "/words/daily-learning",
+        GET_RANDOM_WORDS: "/words/random",
         MARK_WORD_AS_LEARNED: "/words/daily-learning/:id/mark-learned",
         GET_LEARNED_WORDS: "/words/learned",
         MARK_WORD_AS_UNLEARNED: "/words/:id/mark-unlearned",
