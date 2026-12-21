@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -19,10 +19,12 @@ type Props = {
   // Sekme ekranlarında alt güvenli alanı sekme çubuğu karşılar.
   inTabs?: boolean;
   refreshControl?: ReactElement<RefreshControlProps>;
+  // Yalnızca scroll modunda: ekranın kendisi içeriği kaydırabilsin (ör. hata mesajına dönmek).
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
 };
 
 // Uygulama zemini (ink.50) + güvenli alan + standart yatay boşluk.
-export function Screen({ children, scroll = false, edges = ['top'], contentStyle, inTabs = false, refreshControl }: Props) {
+export function Screen({ children, scroll = false, edges = ['top'], contentStyle, inTabs = false, refreshControl, ref }: Props) {
   const insets = useSafeAreaInsets();
   // Alt kenar SafeAreaView'a verilmediyse (ör. sekme çubuğu yokken), kaydırılan içeriğin
   // sonu ana ekran çubuğunun altında kalmasın.
@@ -32,6 +34,7 @@ export function Screen({ children, scroll = false, edges = ['top'], contentStyle
     <SafeAreaView style={styles.root} edges={edges}>
       {scroll ? (
         <ScrollView
+          ref={ref}
           contentContainerStyle={[styles.content, { paddingBottom: bottomPad }, contentStyle]}
           keyboardShouldPersistTaps="handled"
           // iOS: klavye açılınca içerik kaydırılabilir kalır (KeyboardAvoidingView gerekmez).

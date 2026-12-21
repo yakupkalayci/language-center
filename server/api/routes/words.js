@@ -126,9 +126,9 @@ router.get("/", auth.authenticate(), async (req, res) => {
         where,
         skip,
         take: pageSize,
-        orderBy: {
-          updatedAt: 'desc'
-        },
+        // Paketten toplu eklenen kelimelerin updatedAt değeri aynı olabiliyor; id ile
+        // kesin bir sıra kurulmazsa sayfalar örtüşür (bazı kelimeler iki kez, bazıları hiç gelmez).
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
 
       }),
       prisma.word.count({ where })
