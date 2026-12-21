@@ -44,10 +44,20 @@ Android SDK kurulu değilse Expo'nun bulut derlemesi kullanılabilir: `npx eas-c
 
 ```text
 src/
+├── api/              # axios istemcisi, token deposu (SecureStore), auth uçları
 ├── app/              # Expo Router ekranları (her dosya bir ekran)
-├── components/ui/    # AppText, Button, Card, Input, Badge, IconChip, Screen
+├── components/ui/    # AppText, Button, Card, Input, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
+├── lib/              # Form kuralları (web ile ortak)
+├── store/            # Zustand: oturum durumu
 └── theme/            # client/src/theme/tokens.js'den türetilen RN stilleri ve fontlar
 ```
 
-Tasarım token'larının tek kaynağı `client/src/theme/tokens.js` dosyasıdır. Metro bu klasörü izler (`metro.config.js`), değerler kopyalanmaz. Kurallar için [DESIGN.md](../DESIGN.md) dosyasına bak.
+## Oturum
+
+- Giriş isteği `X-Client-Type: mobile` başlığıyla gider; sunucu token'ları yanıt gövdesinde döner.
+- Access ve refresh token cihazın güvenli deposunda (Keychain / Keystore) tutulur, isteklerde `Authorization: Bearer` olarak gönderilir.
+- 401 alınca `src/api/client.ts` tek bir `/users/refresh` isteği atar (aynı anda gelen 401'ler onu bekler) ve isteği tekrarlar. Refresh reddedilirse oturum silinir ve giriş ekranına dönülür. Ağ hatasında oturum korunur.
+- Açılışta kayıtlı oturum varsa `/users/me` ile doğrulanır. Sunucuya ulaşılamazsa "Tekrar dene" ekranı gösterilir.
+
+Tasarım token'larının ve form kurallarının tek kaynağı web istemcisidir (`client/src/theme/tokens.js`, `client/src/common/constants/`). Metro bu klasörleri izler (`metro.config.js`), değerler kopyalanmaz. Kurallar için [DESIGN.md](../DESIGN.md) dosyasına bak.

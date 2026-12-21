@@ -171,7 +171,7 @@ Open `http://localhost:3001`. The backend only accepts users whose `role` array 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Scaffold, theme, fonts, UI component set | Done |
-| 2 | Login, registration, token refresh, logout | Pending |
+| 2 | Login, registration, token refresh, logout | Done |
 | 3 | Tabs, menu sheet, home screen | Pending |
 | 4 | Word lists, search, add and edit | Pending |
 | 5 | Daily review, learned words and chart | Pending |

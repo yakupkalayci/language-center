@@ -1,4 +1,4 @@
-import { useState, type ComponentRef, type Ref } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { fonts, palette, radii, sizes } from '@/theme';
@@ -11,37 +11,43 @@ type Props = TextInputProps & {
   label?: string;
   error?: string;
   hint?: string;
+  /** Alanın sağ içinde gösterilir (ör. şifreyi göster/gizle düğmesi). */
+  rightElement?: ReactNode;
 };
 
-export function Input({ ref, label, error, hint, style, multiline, onFocus, onBlur, ...rest }: Props) {
+export function Input({ ref, label, error, hint, rightElement, style, multiline, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.wrapper}>
       {label ? <AppText style={styles.label}>{label}</AppText> : null}
-      <TextInput
-        ref={ref}
-        placeholderTextColor={palette.ink[400]}
-        multiline={multiline}
-        accessibilityLabel={label}
-        aria-invalid={!!error}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        style={[
-          styles.field,
-          multiline && styles.multiline,
-          focused && styles.focused,
-          !!error && styles.invalid,
-          style,
-        ]}
-        {...rest}
-      />
+      <View style={styles.fieldRow}>
+        <TextInput
+          ref={ref}
+          placeholderTextColor={palette.ink[400]}
+          multiline={multiline}
+          accessibilityLabel={label}
+          aria-invalid={!!error}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={[
+            styles.field,
+            multiline && styles.multiline,
+            focused && styles.focused,
+            !!error && styles.invalid,
+            !!rightElement && styles.withRight,
+            style,
+          ]}
+          {...rest}
+        />
+        {rightElement ? <View style={styles.right}>{rightElement}</View> : null}
+      </View>
       {error ? (
         <AppText variant="caption" color={palette.danger[500]}>
           {error}
@@ -55,6 +61,9 @@ export function Input({ ref, label, error, hint, style, multiline, onFocus, onBl
 
 const styles = StyleSheet.create({
   wrapper: { gap: 8 },
+  fieldRow: { justifyContent: 'center' },
+  withRight: { paddingRight: 52 },
+  right: { position: 'absolute', right: 4, top: 0, bottom: 0, justifyContent: 'center' },
   label: { fontSize: 14, fontFamily: fonts.semibold, color: palette.ink[700] },
   field: {
     height: sizes.inputHeight,
