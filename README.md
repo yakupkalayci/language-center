@@ -172,7 +172,7 @@ Open `http://localhost:3001`. The backend only accepts users whose `role` array 
 | --- | --- | --- |
 | 1 | Scaffold, theme, fonts, UI component set | Done |
 | 2 | Login, registration, token refresh, logout | Done |
-| 3 | Tabs, menu sheet, home screen | Pending |
+| 3 | Tabs, menu sheet, home screen | Done |
 | 4 | Word lists, search, add and edit | Pending |
 | 5 | Daily review, learned words and chart | Pending |
 | 6 | The five word games | Pending |

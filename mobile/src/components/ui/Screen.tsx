@@ -1,5 +1,12 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type RefreshControlProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { semantic, spacing } from '@/theme';
@@ -9,14 +16,17 @@ type Props = {
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
+  // Sekme ekranlarında alt güvenli alanı sekme çubuğu karşılar.
+  inTabs?: boolean;
+  refreshControl?: ReactElement<RefreshControlProps>;
 };
 
 // Uygulama zemini (ink.50) + güvenli alan + standart yatay boşluk.
-export function Screen({ children, scroll = false, edges = ['top'], contentStyle }: Props) {
+export function Screen({ children, scroll = false, edges = ['top'], contentStyle, inTabs = false, refreshControl }: Props) {
   const insets = useSafeAreaInsets();
   // Alt kenar SafeAreaView'a verilmediyse (ör. sekme çubuğu yokken), kaydırılan içeriğin
   // sonu ana ekran çubuğunun altında kalmasın.
-  const bottomPad = edges.includes('bottom') ? spacing[4] : insets.bottom + spacing[4];
+  const bottomPad = inTabs ? spacing[6] : edges.includes('bottom') ? spacing[4] : insets.bottom + spacing[4];
 
   return (
     <SafeAreaView style={styles.root} edges={edges}>
@@ -28,6 +38,7 @@ export function Screen({ children, scroll = false, edges = ['top'], contentStyle
           // Android'de pencere zaten yeniden boyutlanır (adjustResize).
           automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}
         >
           {children}
         </ScrollView>
