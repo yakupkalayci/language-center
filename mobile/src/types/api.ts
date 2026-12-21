@@ -69,9 +69,69 @@ export type LeaderboardEntry = {
   wordsReviewed: number;
 };
 
+export type LeaderboardScoring = { activeDay: number; wordAdded: number; wordReviewed: number; dailyCap: number };
+
 export type Leaderboard = {
   period: LeaderboardPeriod;
+  scoring?: LeaderboardScoring;
   totalParticipants: number;
   entries: LeaderboardEntry[];
   me: (Omit<LeaderboardEntry, 'rank'> & { rank: number | null; isVisible: boolean }) | null;
 };
+
+// --- Hazır paketler (server/api/data) ---------------------------------------
+
+export type WordPack = {
+  id: string;
+  title: string;
+  level: string;
+  description: string;
+  wordCount: number;
+  addedCount: number;
+  preview: string[];
+};
+
+export type MediaPack = {
+  id: string;
+  title: string;
+  kind: string;
+  year: number;
+  poster: string;
+  description: string;
+  wordCount: number;
+  addedCount: number;
+  mediaId: string | null;
+};
+
+export type PackWord = {
+  word: string;
+  type: WordType;
+  description: string;
+  examples: string;
+  synonyms: string;
+  isAdded: boolean;
+};
+
+export type PackDetail = { id: string; title: string; words: PackWord[] };
+
+// /packs/:id/add ve /mediaPacks/:id/add yanıtı (medya paketi ayrıca koleksiyonu döner).
+export type PackAddResult = { title: string; added: number; addedToList?: number; mediaId?: string };
+
+// --- Film & dizi koleksiyonları --------------------------------------------
+
+export type Media = { id: string; title: string; image: string | null; packId: string | null; createdAt: string };
+
+// Koleksiyon kelimesi: tekrar alanları yok; kart ve form Word ile aynı alanları kullanır.
+export type MediaWord = {
+  id: string;
+  mediaId: string;
+  word: string;
+  type: WordType;
+  description: string;
+  examples: string | null;
+  synonyms: string | null;
+  extraNotes: string | null;
+  createdAt: string;
+};
+
+export type MediaWordPage = { words: MediaWord[]; pagination: Pagination };

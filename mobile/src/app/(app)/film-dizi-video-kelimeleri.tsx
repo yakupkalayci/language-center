@@ -1,6 +1,3 @@
-import { ComingSoon } from '@/components/navigation/ComingSoon';
-import { ICONS } from '@/navigation/items';
+import { MediaScreen } from '@/features/media/MediaScreen';
 
-export default function Screen() {
-  return <ComingSoon icon={ICONS['video-library']} title="Film & dizi kelimeleri" phase={7} />;
-}
+export default MediaScreen;
