@@ -38,7 +38,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      "./plugins/withAlertButtonCase"
     ],
     "experiments": {
       "typedRoutes": true
