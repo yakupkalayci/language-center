@@ -8,19 +8,22 @@ import type { AccentChoice, Word } from '@/types/api';
 
 import { speakWord, wordTypeLabel } from './wordMeta';
 
-type Props = {
-  word: Word;
+// Kartın kullandığı alanlar: hem Word hem koleksiyon kelimesi (MediaWord) bu şekle uyar.
+export type WordCardItem = Pick<Word, 'id' | 'word' | 'type' | 'description' | 'examples' | 'synonyms' | 'extraNotes'>;
+
+type Props<T extends WordCardItem> = {
+  word: T;
   accent: AccentChoice | undefined;
-  onEdit?: (word: Word) => void;
-  onDelete?: (word: Word) => void;
+  onEdit?: (word: T) => void;
+  onDelete?: (word: T) => void;
   // Öğrendiklerim sayfası: düzenle/sil yerine "öğrenilmedi olarak işaretle".
-  onUnlearn?: (word: Word) => void;
+  onUnlearn?: (word: T) => void;
   // Kartın altında küçük not (ör. öğrenildiği tarih).
   footnote?: string;
 };
 
 // Web'deki mobil kelime kartı: kelime + tür, anlam, sesli dinle; örnek/benzer/not; düzenle/sil.
-export const WordCard = memo(function WordCard({ word, accent, onEdit, onDelete, onUnlearn, footnote }: Props) {
+function WordCardBase<T extends WordCardItem>({ word, accent, onEdit, onDelete, onUnlearn, footnote }: Props<T>) {
   const typeLabel = wordTypeLabel(word.type);
   const hasDetails = !!(word.examples || word.synonyms || word.extraNotes);
 
@@ -85,7 +88,10 @@ export const WordCard = memo(function WordCard({ word, accent, onEdit, onDelete,
       </View>
     </Card>
   );
-});
+}
+
+// memo genel tip parametresini düşürür; çağıranlar kendi kelime tipini korusun.
+export const WordCard = memo(WordCardBase) as typeof WordCardBase;
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (

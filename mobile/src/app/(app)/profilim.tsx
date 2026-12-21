@@ -1,6 +1,3 @@
-import { ComingSoon } from '@/components/navigation/ComingSoon';
-import { ICONS } from '@/navigation/items';
+import { ProfileScreen } from '@/features/account/ProfileScreen';
 
-export default function Screen() {
-  return <ComingSoon icon={ICONS.profile} title="Profilim" phase={7} />;
-}
+export default ProfileScreen;

@@ -49,7 +49,6 @@ export const textVariants = {
     lineHeight: 16,
     fontFamily: fonts.bold,
     letterSpacing: 0.08 * 13,
-    textTransform: 'uppercase',
     color: palette.brand[600],
   },
 } satisfies Record<string, TextStyle>;

@@ -1,6 +1,3 @@
-import { ComingSoon } from '@/components/navigation/ComingSoon';
-import { ICONS } from '@/navigation/items';
+import { LeaderboardScreen } from '@/features/leaderboard/LeaderboardScreen';
 
-export default function Screen() {
-  return <ComingSoon icon={ICONS.trophy} title="Sıralama" phase={7} />;
-}
+export default LeaderboardScreen;

@@ -2,16 +2,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { findCachedWord } from '@/api/queries';
+import { findCachedMediaWord, findCachedWord } from '@/api/queries';
 import { AppText, Button } from '@/components/ui';
 import { WordForm } from '@/features/words/WordForm';
 import { spacing } from '@/theme';
 
 // /kelime-formu → yeni kelime; /kelime-formu?id=… → listeden açılan kelimeyi düzenler.
+// koleksiyon=… verilirse kelime o dizi/film koleksiyonuna eklenir ya da orada güncellenir.
 export default function WordFormScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, koleksiyon } = useLocalSearchParams<{ id?: string; koleksiyon?: string }>();
   const queryClient = useQueryClient();
-  const word = id ? findCachedWord(queryClient, id) : undefined;
+  let word;
+  if (id) word = koleksiyon ? findCachedMediaWord(queryClient, koleksiyon, id) : findCachedWord(queryClient, id);
 
   if (id && !word) {
     return (
@@ -28,7 +30,7 @@ export default function WordFormScreen() {
   return (
     <>
       <Stack.Screen options={{ title: word ? 'Kelime güncelle' : 'Kelime ekle' }} />
-      <WordForm word={word} />
+      <WordForm word={word} mediaId={koleksiyon} />
     </>
   );
 }

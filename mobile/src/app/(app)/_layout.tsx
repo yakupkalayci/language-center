@@ -25,6 +25,11 @@ export default function AppLayout() {
       <Stack.Screen name="gunluk-tekrar" options={{ title: 'Günlük tekrar' }} />
       {/* Başlığı oyun ekranı belirler (oyunun adı). */}
       <Stack.Screen name="oyun/[id]" options={{ title: 'Oyun' }} />
+      {/* Başlıklarını ekranlar belirler (paketin / koleksiyonun adı). */}
+      <Stack.Screen name="paket/[id]" options={{ title: 'Kelime paketi' }} />
+      <Stack.Screen name="koleksiyon/[id]" options={{ title: 'Film / Dizi' }} />
+      <Stack.Screen name="koleksiyon-formu" options={{ presentation: 'modal', title: 'Film / dizi ekle' }} />
+      <Stack.Screen name="sifre-degistir" options={{ presentation: 'modal', title: 'Şifreyi değiştir' }} />
       {/* iOS'ta alttan açılan sayfa; başlığı ekran kendisi belirler (ekle / güncelle). */}
       <Stack.Screen name="kelime-formu" options={{ presentation: 'modal', title: 'Kelime ekle' }} />
     </Stack>

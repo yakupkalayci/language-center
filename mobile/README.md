@@ -30,7 +30,25 @@ npx expo start         # Metro'yu başlatır
 
 **Android için:** JDK 17 ve Android SDK gerekir (`compileSdk 37`, `build-tools 37.0.0`, NDK 27.1). `JAVA_HOME` ve `ANDROID_HOME` tanımlı olmalı. Emülatörde `localhost` adresinin bilgisayarı göstermesi için `adb reverse tcp:3000 tcp:3000` çalıştır. Bunu istemezsen API adresi olarak `10.0.2.2` kullan.
 
-Android SDK kurulu değilse Expo'nun bulut derlemesi kullanılabilir: `npx eas-cli@latest build --profile preview --platform android`.
+Android SDK kurulu değilse Expo'nun bulut derlemesi (EAS) kullanılabilir.
+
+## Bulut derlemesi (EAS)
+
+`eas.json` üç profil tanımlar:
+
+| Profil | Çıktı | Kullanım |
+| --- | --- | --- |
+| `simulator` | iOS Simulator için `.app` | Xcode'suz deneme |
+| `preview` | Android `.apk`, iOS ad hoc | Test cihazlarına dağıtım |
+| `production` | Mağaza paketleri (AAB / IPA) | App Store ve Google Play; sürüm numarası EAS'te otomatik artar |
+
+```bash
+npx eas-cli@latest build --profile preview --platform android
+```
+
+API adresi derlemeye gömülür: her ortam (`development`, `preview`, `production`) için EAS'te `EXPO_PUBLIC_API_URL` değişkenini tanımla (`npx eas-cli@latest env:create`). Gerçek cihazda `localhost` çalışmaz; yayındaki API'nin adresini ver.
+
+Uygulama simgesi ve açılış görseli web'deki `client/public/logo-mark.svg` işaretinden üretildi (`assets/`).
 
 ## Komutlar
 
@@ -47,17 +65,22 @@ src/
 ├── api/              # axios istemcisi, token deposu, uç noktalar, TanStack Query kancaları
 ├── app/              # Expo Router ekranları (her dosya bir ekran)
 │   ├── giris.tsx     # Oturum yokken tek ekran
-│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın), kelime-formu (modal), oyun/[id]
+│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın), oyun/[id], paket/[id], koleksiyon/[id];
+│                     # kelime-formu, koleksiyon-formu, sifre-degistir (modal)
 │       └── (tabs)/   # Ana sayfa, Kelimeler, İlerleme, Oyunlar + Menü
 ├── components/
-│   ├── navigation/   # Sekme düğmesi, menü çekmecesi, "yakında" ekranı
+│   ├── navigation/   # Sekme düğmesi, menü çekmecesi
 │   └── ui/           # AppText, Button, Card, Input, SearchField, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
 ├── features/         # Ekrana özel bileşenler ve saf mantık
+│   ├── account/      # Ayarlar, Profilim, şifre değiştirme, hesabı silme
 │   ├── games/        # Beş kelime oyunu, ortak kurulum/ilerleme/sonuç ekranları, oyun mantığı (karıştırma ve
 │   │                 # cevap karşılaştırma client/src'den)
 │   ├── home/         # Ana sayfa kartları, selamlama/özet hesapları
+│   ├── leaderboard/  # Sıralama: dönem seçimi, kendi sıran, ilk 20, puanlama
 │   ├── learned/      # Öğrendiklerim: aralık seçimi, günlük çubuk grafik (View ile), öğrenilmedi işaretleme
+│   ├── media/        # Film & dizi: hazır paket afişleri, koleksiyonlar, koleksiyon kelimeleri
+│   ├── packs/        # Kelime paketleri ve paket kelimelerini seçme (dizi/film paketleri de kullanır)
 │   ├── review/       # Günlük tekrar: kelime kartı, Biliyorum / Tekrar göster, bitiş özeti
 │   └── words/        # Kelime listesi (arama + sonsuz kaydırma), kart, ekle/güncelle formu, seslendirme
 ├── lib/              # Form kuralları (web ile ortak), useDebouncedValue

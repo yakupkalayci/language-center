@@ -1,4 +1,4 @@
-import type { SuccessResponse, User } from '@/types/api';
+import type { AccentChoice, SuccessResponse, User } from '@/types/api';
 
 import { api } from './client';
 import { tokenStore } from './tokens';
@@ -49,4 +49,31 @@ export async function logout(): Promise<void> {
   } finally {
     await tokenStore.clear();
   }
+}
+
+// --- Hesap (Profilim / Ayarlar) ---------------------------------------------
+
+export type ProfileInput = Partial<Pick<User, 'firstName' | 'lastName' | 'email'>>;
+
+// Yalnızca değişen alanlar gönderilir (web ile aynı).
+export async function updateProfile(input: ProfileInput): Promise<User> {
+  const res = await api.patch<SuccessResponse<{ user: User }>>('/users/update-profile', input);
+  return res.data.data.user;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await api.patch('/users/update-password', { currentPassword, newPassword });
+}
+
+export type SettingsInput = { dailyWordCount: number; accentChoice: AccentChoice; showOnLeaderboard: boolean };
+
+export async function updateSettings(input: SettingsInput): Promise<User> {
+  const res = await api.put<SuccessResponse<{ user: User }>>('/users/update-settings', input);
+  return res.data.data.user;
+}
+
+// Hesap ve tüm veriler sunucuda silinir; refresh token'lar da onunla birlikte gider.
+export async function deleteAccount(userId: string): Promise<void> {
+  await api.delete(`/users/delete/${userId}`);
+  await tokenStore.clear();
 }

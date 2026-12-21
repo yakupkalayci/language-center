@@ -4,18 +4,18 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { getErrorMessage, type ApiErrorMessage } from '@/api/errors';
-import { useSaveWord } from '@/api/queries';
+import { useSaveMediaWord, useSaveWord } from '@/api/queries';
 import type { WordInput } from '@/api/words';
 import { Alert, AppText, Button, Input, Screen } from '@/components/ui';
 import { rules } from '@/lib/validation';
 import { fonts, palette, spacing } from '@/theme';
-import type { Word } from '@/types/api';
 
+import type { WordCardItem } from './WordCard';
 import { wordTypeOptions } from './wordMeta';
 
 type InputRef = ComponentRef<typeof TextInput>;
 
-const toValues = (word?: Word): WordInput => ({
+const toValues = (word?: WordCardItem): WordInput => ({
   word: word?.word ?? '',
   type: word?.type ?? '',
   description: word?.description ?? '',
@@ -25,9 +25,12 @@ const toValues = (word?: Word): WordInput => ({
 });
 
 // Web'deki WordModal'ın ekle/güncelle hâli: aynı alanlar, aynı zorunlu kurallar.
-export function WordForm({ word }: { word?: Word }) {
+// mediaId verilirse kelime o dizi/film koleksiyonuna kaydedilir.
+export function WordForm({ word, mediaId }: { word?: WordCardItem; mediaId?: string }) {
   const isEdit = !!word;
-  const save = useSaveWord();
+  const saveWord = useSaveWord();
+  const saveMediaWord = useSaveMediaWord(mediaId ?? '');
+  const save = mediaId ? saveMediaWord : saveWord;
   const [serverError, setServerError] = useState<ApiErrorMessage | null>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const descriptionRef = useRef<InputRef>(null);
