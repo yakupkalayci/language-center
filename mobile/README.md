@@ -55,6 +55,8 @@ src/
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
 ├── features/         # Ekrana özel bileşenler ve saf mantık
 │   ├── home/         # Ana sayfa kartları, selamlama/özet hesapları
+│   ├── learned/      # Öğrendiklerim: aralık seçimi, günlük çubuk grafik (View ile), öğrenilmedi işaretleme
+│   ├── review/       # Günlük tekrar: kelime kartı, Biliyorum / Tekrar göster, bitiş özeti
 │   └── words/        # Kelime listesi (arama + sonsuz kaydırma), kart, ekle/güncelle formu, seslendirme
 ├── lib/              # Form kuralları (web ile ortak), useDebouncedValue
 ├── navigation/       # Menü listesi: client/src/layouts/default-layout/nav/navItems.js'den

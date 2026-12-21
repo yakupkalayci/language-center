@@ -1,13 +1,23 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query';
 
-import type { LeaderboardPeriod, Word, WordPage } from '@/types/api';
+import type { LeaderboardPeriod, LearnedWordsPage, Word, WordPage } from '@/types/api';
 
 import { getLeaderboard } from './leaderboard';
 import {
   addWord,
   deleteWord,
   getDailyReview,
+  getLearnedWords,
   getWords,
+  markReviewed,
+  markUnlearned,
   updateWord,
   type DateType,
   type WordInput,
@@ -22,11 +32,19 @@ export const queryKeys = {
   dailyReview: ['words', 'daily-review'] as const,
   wordPreview: (dateType: DateType, pageSize: number) => ['words', 'preview', dateType, pageSize] as const,
   wordList: (dateType: DateType, search: string) => ['words', 'list', dateType, search] as const,
+  // Tarihler gün anahtarı olarak (YYYY-MM-DD); aynı aralık aynı önbelleği kullanır.
+  learnedWords: (fromKey: string, toKey: string, search: string) =>
+    ['words', 'learned', fromKey, toKey, search] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
 };
 
-export function useDailyReview() {
-  return useQuery({ queryKey: queryKeys.dailyReview, queryFn: getDailyReview });
+// fresh: önbellek taze olsa da açılışta yeniden çek (tekrar ekranı güncel listeyle başlasın).
+export function useDailyReview({ fresh = false } = {}) {
+  return useQuery({
+    queryKey: queryKeys.dailyReview,
+    queryFn: getDailyReview,
+    ...(fresh ? { refetchOnMount: 'always' as const } : {}),
+  });
 }
 
 export function useWordPreview(dateType: DateType, pageSize = 5) {
@@ -43,6 +61,18 @@ export function useWordList(dateType: DateType, search: string) {
     queryFn: ({ pageParam }) => getWords({ dateType, page: pageParam, pageSize: WORD_PAGE_SIZE, search }),
     initialPageParam: 1,
     getNextPageParam: (last: WordPage) => (last.pagination.hasNext ? last.pagination.page + 1 : undefined),
+  });
+}
+
+export function useLearnedWords(range: { from: Date; to: Date; fromKey: string; toKey: string }, search: string) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.learnedWords(range.fromKey, range.toKey, search),
+    queryFn: ({ pageParam }) =>
+      getLearnedWords({ from: range.from, to: range.to, page: pageParam, pageSize: WORD_PAGE_SIZE, search }),
+    initialPageParam: 1,
+    getNextPageParam: (last: LearnedWordsPage) => (last.pagination.hasNext ? last.pagination.page + 1 : undefined),
+    // Arama/aralık değişirken grafik ve liste boşalıp yeniden dolmasın.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -63,7 +93,7 @@ export function findCachedWord(queryClient: ReturnType<typeof useQueryClient>, i
   return undefined;
 }
 
-function useInvalidateWords() {
+export function useInvalidateWords() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
@@ -84,4 +114,17 @@ export function useSaveWord() {
 export function useDeleteWord() {
   const invalidate = useInvalidateWords();
   return useMutation({ mutationFn: deleteWord, onSuccess: invalidate });
+}
+
+// Önbelleği cevap başına yenilemez: oturum sürerken tekrar listesi yerinden oynamasın.
+// Ekran oturum bitince ya da kapanırken useInvalidateWords ile yeniler.
+export function useMarkReviewed() {
+  return useMutation({
+    mutationFn: ({ id, remembered }: { id: string; remembered: boolean }) => markReviewed(id, remembered),
+  });
+}
+
+export function useMarkUnlearned() {
+  const invalidate = useInvalidateWords();
+  return useMutation({ mutationFn: markUnlearned, onSuccess: invalidate });
 }

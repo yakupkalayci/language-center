@@ -11,12 +11,16 @@ import { speakWord, wordTypeLabel } from './wordMeta';
 type Props = {
   word: Word;
   accent: AccentChoice | undefined;
-  onEdit: (word: Word) => void;
-  onDelete: (word: Word) => void;
+  onEdit?: (word: Word) => void;
+  onDelete?: (word: Word) => void;
+  // Öğrendiklerim sayfası: düzenle/sil yerine "öğrenilmedi olarak işaretle".
+  onUnlearn?: (word: Word) => void;
+  // Kartın altında küçük not (ör. öğrenildiği tarih).
+  footnote?: string;
 };
 
 // Web'deki mobil kelime kartı: kelime + tür, anlam, sesli dinle; örnek/benzer/not; düzenle/sil.
-export const WordCard = memo(function WordCard({ word, accent, onEdit, onDelete }: Props) {
+export const WordCard = memo(function WordCard({ word, accent, onEdit, onDelete, onUnlearn, footnote }: Props) {
   const typeLabel = wordTypeLabel(word.type);
   const hasDetails = !!(word.examples || word.synonyms || word.extraNotes);
 
@@ -54,13 +58,30 @@ export const WordCard = memo(function WordCard({ word, accent, onEdit, onDelete 
       ) : null}
 
       <View style={styles.actions}>
-        <IconButton icon="edit" label={`${word.word}: düzenle`} color={palette.ink[500]} onPress={() => onEdit(word)} />
-        <IconButton
-          icon="delete-outline"
-          label={`${word.word}: sil`}
-          color={palette.danger[500]}
-          onPress={() => onDelete(word)}
-        />
+        {footnote ? (
+          <AppText variant="caption" style={styles.footnote}>
+            {footnote}
+          </AppText>
+        ) : null}
+        {onEdit ? (
+          <IconButton icon="edit" label={`${word.word}: düzenle`} color={palette.ink[500]} onPress={() => onEdit(word)} />
+        ) : null}
+        {onDelete ? (
+          <IconButton
+            icon="delete-outline"
+            label={`${word.word}: sil`}
+            color={palette.danger[500]}
+            onPress={() => onDelete(word)}
+          />
+        ) : null}
+        {onUnlearn ? (
+          <IconButton
+            icon="replay"
+            label={`${word.word}: öğrenilmedi olarak işaretle`}
+            color={palette.danger[500]}
+            onPress={() => onUnlearn(word)}
+          />
+        ) : null}
       </View>
     </Card>
   );
@@ -107,6 +128,13 @@ const styles = StyleSheet.create({
   example: { color: palette.ink[600], fontFamily: fonts.medium, fontStyle: 'italic' },
   detailText: { fontFamily: fonts.medium },
   detailLabel: { fontFamily: fonts.bold },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing[1], marginTop: -spacing[1] },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: spacing[1],
+    marginTop: -spacing[1],
+  },
+  footnote: { flex: 1 },
   iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });
