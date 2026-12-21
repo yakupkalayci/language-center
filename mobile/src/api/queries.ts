@@ -9,6 +9,7 @@ import {
 
 import type { LeaderboardPeriod, LearnedWordsPage, Word, WordPage } from '@/types/api';
 
+import { getRandomWords } from './games';
 import { getLeaderboard } from './leaderboard';
 import {
   addWord,
@@ -35,6 +36,8 @@ export const queryKeys = {
   // Tarihler gün anahtarı olarak (YYYY-MM-DD); aynı aralık aynı önbelleği kullanır.
   learnedWords: (fromKey: string, toKey: string, search: string) =>
     ['words', 'learned', fromKey, toKey, search] as const,
+  // ['words'] altında: kelime eklenince/silinince oyun ekranları yeni sayıyı görür.
+  wordTotal: ['words', 'total'] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
 };
 
@@ -74,6 +77,11 @@ export function useLearnedWords(range: { from: Date; to: Date; fromKey: string; 
     // Arama/aralık değişirken grafik ve liste boşalıp yeniden dolmasın.
     placeholderData: keepPreviousData,
   });
+}
+
+// Toplam kelime sayısı (web'deki gibi tek kelimelik hafif istekle): oyun açılabilir mi?
+export function useWordTotal() {
+  return useQuery({ queryKey: queryKeys.wordTotal, queryFn: async () => (await getRandomWords(1)).total });
 }
 
 export function useLeaderboard(period: LeaderboardPeriod = 'week') {

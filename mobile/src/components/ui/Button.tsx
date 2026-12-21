@@ -5,7 +5,7 @@ import { fonts, palette } from '@/theme';
 
 import { AppText } from './AppText';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'light' | 'danger' | 'accent';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'light' | 'danger' | 'accent' | 'success';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 type VariantStyle = { bg: string; pressedBg: string; color: string; border?: string };
@@ -15,6 +15,8 @@ const VARIANTS: Record<ButtonVariant, VariantStyle> = {
   primary: { bg: palette.brand[600], pressedBg: palette.brand[800], color: '#FFFFFF' },
   accent: { bg: palette.accent[500], pressedBg: palette.accent[700], color: '#FFFFFF' },
   danger: { bg: palette.danger[500], pressedBg: palette.danger[600], color: '#FFFFFF' },
+  // Web'de varyant değil, oyundaki "Doğru" düğmesinde elle verilen success.500 / 600.
+  success: { bg: palette.success[500], pressedBg: palette.success[600], color: '#FFFFFF' },
   secondary: { bg: palette.brand[50], pressedBg: palette.brand[200], color: palette.brand[700] },
   outline: { bg: '#FFFFFF', pressedBg: palette.ink[50], color: palette.ink[900], border: palette.ink[200] },
   ghost: { bg: 'transparent', pressedBg: palette.ink[200], color: palette.ink[700] },

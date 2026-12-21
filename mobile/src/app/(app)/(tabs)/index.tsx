@@ -17,7 +17,7 @@ const go = (href: string) => router.navigate(href as Href);
 
 // Web'deki DashboardPage ile aynı içerik ve sıra.
 const QUICK_ACTIONS: { label: string; icon: IconName; href: string }[] = [
-  { label: 'Eşleştirme oyunu', icon: ICONS.videogame, href: '/kelime-oyunlari' },
+  { label: 'Eşleştirme oyunu', icon: ICONS.videogame, href: '/oyun/matching' },
   { label: 'Öğrendiklerim', icon: ICONS.leaderboard, href: '/ogrenilen-kelimeler' },
   { label: 'Film & dizi', icon: ICONS['video-library'], href: '/film-dizi-video-kelimeleri' },
   { label: 'Ayarlar', icon: ICONS.settings, href: '/ayarlar' },
