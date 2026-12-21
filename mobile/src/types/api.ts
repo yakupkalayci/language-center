@@ -50,6 +50,13 @@ export type DailyReviewStats = { dailyGoal: number; reviewedToday: number; total
 
 export type DailyReview = { words: Word[]; stats: DailyReviewStats | null };
 
+// Sunucu tarihi UTC gece yarısı olarak döner (ör. "2026-12-20T00:00:00.000Z").
+export type DailyCount = { date: string; count: number };
+
+export type LearnedWord = { id: string; wordId: string; learnedAt: string; word: Word };
+
+export type LearnedWordsPage = { words: LearnedWord[]; pagination: Pagination; dailyCounts: DailyCount[] };
+
 export type LeaderboardPeriod = 'week' | 'month' | 'all';
 
 export type LeaderboardEntry = {

@@ -174,7 +174,7 @@ Open `http://localhost:3001`. The backend only accepts users whose `role` array 
 | 2 | Login, registration, token refresh, logout | Done |
 | 3 | Tabs, menu sheet, home screen | Done |
 | 4 | Word lists, search, add and edit | Done |
-| 5 | Daily review, learned words and chart | Pending |
+| 5 | Daily review, learned words and chart | Done |
 | 6 | The five word games | Pending |
 | 7 | Leaderboard, packs, media, settings, profile, release prep | Pending |
 
