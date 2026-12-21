@@ -28,6 +28,8 @@ npx expo run:android   # Android Studio + SDK gerekir
 npx expo start         # Metro'yu başlatır
 ```
 
+**Android için:** JDK 17 ve Android SDK gerekir (`compileSdk 37`, `build-tools 37.0.0`, NDK 27.1). `JAVA_HOME` ve `ANDROID_HOME` tanımlı olmalı. Emülatörde `localhost` adresinin bilgisayarı göstermesi için `adb reverse tcp:3000 tcp:3000` çalıştır. Bunu istemezsen API adresi olarak `10.0.2.2` kullan.
+
 Android SDK kurulu değilse Expo'nun bulut derlemesi kullanılabilir: `npx eas-cli@latest build --profile preview --platform android`.
 
 ## Komutlar
