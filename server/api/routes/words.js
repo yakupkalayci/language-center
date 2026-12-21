@@ -5,6 +5,7 @@ const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
 const { getDailyReview, recordReview } = require("../lib/review");
+const { checkActivation } = require("../lib/activation");
 const { parsePagination, sendError } = require("../lib/http");
 const { parseWordBody } = require("../lib/wordInput");
 
@@ -158,10 +159,12 @@ router.post("/", auth.authenticate(), async (req, res) => {
     const data = { ...parseWordBody(req.body), userId };
 
     const word = await prisma.word.create({ data });
+    const activation = await checkActivation(userId);
 
     res.json(Response.successResponse({
       title: 'Kelime eklendi',
       word,
+      activation,
     }));
 
   } catch (err) {
@@ -225,6 +228,8 @@ router.post("/daily-learning/:id/mark-learned", auth.authenticate(), async (req,
       throw new CustomError(Enum.HTTPS_CODES.NOT_FOUND, "Bulunamadı", "Kelime bulunamadı.");
     }
 
+    const activation = await checkActivation(userId);
+
     const { words } = await getDailyReview(userId);
     if (words.length === 0) {
       await prisma.settings.update({
@@ -238,6 +243,7 @@ router.post("/daily-learning/:id/mark-learned", auth.authenticate(), async (req,
       message: 'Kelime başarıyla işaretlendi.',
       nextReviewAt: next.nextReviewAt,
       reviewStage: next.reviewStage,
+      activation,
     }));
   } catch (err) {
     sendError(res, err);

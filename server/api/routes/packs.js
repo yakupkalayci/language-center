@@ -4,6 +4,7 @@ const Enum = require("../config/Enum");
 const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
+const { checkActivation } = require("../lib/activation");
 const { WORD_PACKS, getPack } = require("../data/wordPacks");
 
 const router = express.Router();
@@ -102,7 +103,10 @@ router.post("/:id/add", auth.authenticate(), async (req, res) => {
       skipDuplicates: true,
     });
 
+    const activation = count ? await checkActivation(userId) : null;
+
     res.json(Response.successResponse({
+      activation,
       added: count,
       skipped: selected.length - count,
       title: count ? `${count} kelime eklendi` : "Seçtiğin kelimelerin hepsi zaten listende",
