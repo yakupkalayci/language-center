@@ -47,14 +47,16 @@ src/
 ├── api/              # axios istemcisi, token deposu, uç noktalar, TanStack Query kancaları
 ├── app/              # Expo Router ekranları (her dosya bir ekran)
 │   ├── giris.tsx     # Oturum yokken tek ekran
-│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın)
+│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın), kelime-formu (modal)
 │       └── (tabs)/   # Ana sayfa, Kelimeler, İlerleme, Oyunlar + Menü
 ├── components/
 │   ├── navigation/   # Sekme düğmesi, menü çekmecesi, "yakında" ekranı
-│   └── ui/           # AppText, Button, Card, Input, Badge, IconChip, Alert, SegmentedControl, Screen
+│   └── ui/           # AppText, Button, Card, Input, SearchField, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
-├── features/         # Ekrana özel bileşenler ve saf mantık (ör. home/summary.ts)
-├── lib/              # Form kuralları (web ile ortak)
+├── features/         # Ekrana özel bileşenler ve saf mantık
+│   ├── home/         # Ana sayfa kartları, selamlama/özet hesapları
+│   └── words/        # Kelime listesi (arama + sonsuz kaydırma), kart, ekle/güncelle formu, seslendirme
+├── lib/              # Form kuralları (web ile ortak), useDebouncedValue
 ├── navigation/       # Menü listesi: client/src/layouts/default-layout/nav/navItems.js'den
 ├── store/            # Zustand: oturum durumu
 └── theme/            # client/src/theme/tokens.js'den türetilen RN stilleri ve fontlar

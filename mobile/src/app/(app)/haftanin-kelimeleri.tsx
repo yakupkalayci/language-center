@@ -1,6 +1,5 @@
-import { ComingSoon } from '@/components/navigation/ComingSoon';
-import { ICONS } from '@/navigation/items';
+import { WordListScreen } from '@/features/words/WordListScreen';
 
-export default function Screen() {
-  return <ComingSoon icon={ICONS['calendar-week']} title="Haftanın kelimeleri" phase={4} />;
+export default function WeekWordsScreen() {
+  return <WordListScreen dateType="week" />;
 }

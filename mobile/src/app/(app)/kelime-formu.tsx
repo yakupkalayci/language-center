@@ -1,0 +1,38 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { findCachedWord } from '@/api/queries';
+import { AppText, Button } from '@/components/ui';
+import { WordForm } from '@/features/words/WordForm';
+import { spacing } from '@/theme';
+
+// /kelime-formu → yeni kelime; /kelime-formu?id=… → listeden açılan kelimeyi düzenler.
+export default function WordFormScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const queryClient = useQueryClient();
+  const word = id ? findCachedWord(queryClient, id) : undefined;
+
+  if (id && !word) {
+    return (
+      <View style={styles.missing}>
+        <Stack.Screen options={{ title: 'Kelime güncelle' }} />
+        <AppText variant="muted" align="center">
+          Kelime bulunamadı. Listeyi yenileyip tekrar dene.
+        </AppText>
+        <Button title="Geri dön" variant="outline" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen options={{ title: word ? 'Kelime güncelle' : 'Kelime ekle' }} />
+      <WordForm word={word} />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], padding: spacing[6] },
+});

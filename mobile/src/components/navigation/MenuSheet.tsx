@@ -97,6 +97,8 @@ function MenuRow({ item, active, onPress }: { item: NavItem; active: boolean; on
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
+      // Simge yazı tipi glifi etiketin başına boş bir parça ekliyordu (", Ana sayfa").
+      accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
       style={({ pressed }) => [styles.row, (active || pressed) && styles.rowActive]}
     >

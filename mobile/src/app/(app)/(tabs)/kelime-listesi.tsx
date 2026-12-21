@@ -1,6 +1,5 @@
-import { ComingSoon } from '@/components/navigation/ComingSoon';
-import { ICONS } from '@/navigation/items';
+import { WordListScreen } from '@/features/words/WordListScreen';
 
-export default function Screen() {
-  return <ComingSoon icon={ICONS['menu-book']} title="Tüm kelimeler" phase={4} inTabs />;
+export default function AllWordsScreen() {
+  return <WordListScreen dateType="" title="Tüm kelimeler" inTabs />;
 }

@@ -7,3 +7,4 @@ export { Input } from './Input';
 export { Screen } from './Screen';
 export { Alert } from './Alert';
 export { SegmentedControl } from './SegmentedControl';
+export { SearchField } from './SearchField';

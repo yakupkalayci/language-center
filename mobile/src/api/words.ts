@@ -1,4 +1,4 @@
-import type { DailyReview, SuccessResponse, WordPage } from '@/types/api';
+import type { DailyReview, SuccessResponse, Word, WordPage } from '@/types/api';
 
 import { api } from './client';
 
@@ -27,4 +27,28 @@ export async function getDailyReview(): Promise<DailyReview> {
   const res = await api.get<SuccessResponse<DailyReview>>('/words/daily-learning');
   const { words, stats } = res.data.data;
   return { words: words ?? [], stats: stats ?? null };
+}
+
+// Sunucunun kabul ettiği alanlar (server/api/lib/wordInput.js); tür, kelime ve anlam zorunlu.
+export type WordInput = {
+  word: string;
+  type: string;
+  description: string;
+  examples: string;
+  synonyms: string;
+  extraNotes: string;
+};
+
+export async function addWord(input: WordInput) {
+  const res = await api.post<SuccessResponse<{ word: Word }>>('/words', input);
+  return res.data.data.word;
+}
+
+export async function updateWord(id: string, input: WordInput) {
+  const res = await api.put<SuccessResponse<{ updatedWord: Word }>>(`/words/${id}`, input);
+  return res.data.data.updatedWord;
+}
+
+export async function deleteWord(id: string) {
+  await api.delete(`/words/${id}`);
 }

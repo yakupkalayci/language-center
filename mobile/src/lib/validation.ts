@@ -8,6 +8,11 @@ export const NAME_MAX_LENGTH = 80; // server/api/routes/users.js
 
 export const rules = {
   required: { required: RULE_MESSAGES.TEXT.REQUIRED },
+  // Sunucu metni kırpıyor: yalnızca boşluktan oluşan değer de boş sayılır.
+  requiredText: {
+    required: RULE_MESSAGES.TEXT.REQUIRED,
+    validate: (v: string) => v.trim().length > 0 || RULE_MESSAGES.TEXT.REQUIRED,
+  },
   name: {
     required: RULE_MESSAGES.TEXT.REQUIRED,
     maxLength: { value: NAME_MAX_LENGTH, message: `En fazla ${NAME_MAX_LENGTH} karakter olabilir.` },

@@ -1,14 +1,27 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
-import type { LeaderboardPeriod } from '@/types/api';
+import type { LeaderboardPeriod, Word, WordPage } from '@/types/api';
 
 import { getLeaderboard } from './leaderboard';
-import { getDailyReview, getWords, type DateType } from './words';
+import {
+  addWord,
+  deleteWord,
+  getDailyReview,
+  getWords,
+  updateWord,
+  type DateType,
+  type WordInput,
+} from './words';
 
-// Sorgu anahtarları tek yerde: kelime eklenince/silinince ['words'] geçersiz kılınır.
+export const WORD_PAGE_SIZE = 20;
+
+// Sorgu anahtarları tek yerde: kelime eklenince/silinince ['words'] altındaki her şey
+// (listeler, panel önizlemeleri, günlük tekrar) geçersiz kılınır.
 export const queryKeys = {
+  words: ['words'] as const,
   dailyReview: ['words', 'daily-review'] as const,
-  words: (dateType: DateType, page: number, pageSize: number) => ['words', 'list', dateType, page, pageSize] as const,
+  wordPreview: (dateType: DateType, pageSize: number) => ['words', 'preview', dateType, pageSize] as const,
+  wordList: (dateType: DateType, search: string) => ['words', 'list', dateType, search] as const,
   leaderboard: (period: LeaderboardPeriod) => ['leaderboard', period] as const,
 };
 
@@ -18,11 +31,57 @@ export function useDailyReview() {
 
 export function useWordPreview(dateType: DateType, pageSize = 5) {
   return useQuery({
-    queryKey: queryKeys.words(dateType, 1, pageSize),
+    queryKey: queryKeys.wordPreview(dateType, pageSize),
     queryFn: () => getWords({ dateType, page: 1, pageSize }),
+  });
+}
+
+// Web'deki sayfa düğmeleri yerine mobilde sonsuz kaydırma: sona yaklaşınca sonraki sayfa.
+export function useWordList(dateType: DateType, search: string) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.wordList(dateType, search),
+    queryFn: ({ pageParam }) => getWords({ dateType, page: pageParam, pageSize: WORD_PAGE_SIZE, search }),
+    initialPageParam: 1,
+    getNextPageParam: (last: WordPage) => (last.pagination.hasNext ? last.pagination.page + 1 : undefined),
   });
 }
 
 export function useLeaderboard(period: LeaderboardPeriod = 'week') {
   return useQuery({ queryKey: queryKeys.leaderboard(period), queryFn: () => getLeaderboard(period) });
+}
+
+// Önbellekteki listelerden kelimeyi bulur (düzenleme formu listeden açılır).
+export function findCachedWord(queryClient: ReturnType<typeof useQueryClient>, id: string): Word | undefined {
+  for (const [, data] of queryClient.getQueriesData<InfiniteData<WordPage> | WordPage>({ queryKey: queryKeys.words })) {
+    if (!data) continue;
+    const pages = 'pages' in data ? data.pages : [data];
+    for (const page of pages) {
+      const found = page.words?.find((w) => w.id === id);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+function useInvalidateWords() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.words }),
+      // Kelime eklemek sıralama puanını etkiler.
+      queryClient.invalidateQueries({ queryKey: ['leaderboard'] }),
+    ]);
+}
+
+export function useSaveWord() {
+  const invalidate = useInvalidateWords();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: WordInput }) => (id ? updateWord(id, input) : addWord(input)),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteWord() {
+  const invalidate = useInvalidateWords();
+  return useMutation({ mutationFn: deleteWord, onSuccess: invalidate });
 }
