@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { semantic, spacing } from '@/theme';
 
@@ -13,18 +13,23 @@ type Props = {
 
 // Uygulama zemini (ink.50) + güvenli alan + standart yatay boşluk.
 export function Screen({ children, scroll = false, edges = ['top'], contentStyle }: Props) {
+  const insets = useSafeAreaInsets();
+  // Alt kenar SafeAreaView'a verilmediyse (ör. sekme çubuğu yokken), kaydırılan içeriğin
+  // sonu ana ekran çubuğunun altında kalmasın.
+  const bottomPad = edges.includes('bottom') ? spacing[4] : insets.bottom + spacing[4];
+
   return (
     <SafeAreaView style={styles.root} edges={edges}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.content, contentStyle]}
+          contentContainerStyle={[styles.content, { paddingBottom: bottomPad }, contentStyle]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+        <View style={[styles.content, styles.fill, { paddingBottom: bottomPad }, contentStyle]}>{children}</View>
       )}
     </SafeAreaView>
   );

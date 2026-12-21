@@ -12,6 +12,8 @@ cp .env.example .env   # EXPO_PUBLIC_API_URL'i ayarla
 
 API'nin çalışıyor olması gerekir (kök README, "Local development").
 
+**iOS için:** Expo SDK 58, **Xcode 26.4 veya üstünü** ister. Daha eski Xcode'da `expo-modules-jsi` derlenmez (`sending 'slot' risks causing data races`). CocoaPods, kabuk UTF-8 yerel ayarıyla çalışmazsa çöker. Gerekirse komutlardan önce `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8` çalıştır.
+
 | Ortam | `EXPO_PUBLIC_API_URL` |
 | --- | --- |
 | iOS Simulator | `http://localhost:3000/api` |
