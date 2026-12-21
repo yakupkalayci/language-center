@@ -24,6 +24,9 @@ export function Screen({ children, scroll = false, edges = ['top'], contentStyle
         <ScrollView
           contentContainerStyle={[styles.content, { paddingBottom: bottomPad }, contentStyle]}
           keyboardShouldPersistTaps="handled"
+          // iOS: klavye açılınca içerik kaydırılabilir kalır (KeyboardAvoidingView gerekmez).
+          // Android'de pencere zaten yeniden boyutlanır (adjustResize).
+          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
         >
           {children}

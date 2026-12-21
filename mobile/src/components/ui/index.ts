@@ -5,3 +5,5 @@ export { Card } from './Card';
 export { IconChip, type IconName } from './IconChip';
 export { Input } from './Input';
 export { Screen } from './Screen';
+export { Alert } from './Alert';
+export { SegmentedControl } from './SegmentedControl';
