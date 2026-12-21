@@ -33,6 +33,8 @@ model User {
   learnedWords  LearnedWord[]
   DailySession  DailySession[]
   reviewLogs    ReviewLog[]
+  // Kayıttan sonraki 24 saatte 5 kelime + 1 tekrar şartını sağladığı an (lib/activation.js).
+  activatedAt   DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @default(now()) @updatedAt
 }

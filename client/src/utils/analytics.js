@@ -23,12 +23,21 @@ export function initAnalytics() {
 }
 
 // Aktivasyon hunisinin olayları:
-// sign_up -> word_added (ilk 5) -> word_learned -> ertesi gün geri dönüş.
+// sign_up -> word_added / pack_added -> word_learned -> activated.
 export function trackEvent(name, data) {
+  if (import.meta.env.DEV) console.debug("[analytics]", name, data ?? "");
   if (!isAnalyticsEnabled) return;
   try {
     window.umami?.track(name, data);
   } catch {
     // Analitik hiçbir zaman uygulamayı bozmamalı.
   }
+}
+
+// Sunucu, kullanıcı aktive olduğu isteğin yanıtında "activation" döner
+// (kayıttan sonraki 24 saatte 5 kelime + 1 tekrar; server/api/lib/activation.js).
+// Her kullanıcı için yalnızca bir kez gelir.
+export function trackActivation(activation) {
+  if (!activation) return;
+  trackEvent("activated", { hours: activation.hoursSinceSignup });
 }

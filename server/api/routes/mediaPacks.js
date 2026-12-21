@@ -4,6 +4,7 @@ const Enum = require("../config/Enum");
 const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
+const { checkActivation } = require("../lib/activation");
 const { MEDIA_PACKS, getMediaPack } = require("../data/mediaPacks");
 
 const router = express.Router();
@@ -118,7 +119,10 @@ router.post("/:id/add", auth.authenticate(), async (req, res) => {
       }),
     ]);
 
+    const activation = list.count ? await checkActivation(userId) : null;
+
     res.json(Response.successResponse({
+      activation,
       mediaId: media.id,
       added: collection.count,
       addedToList: list.count,
