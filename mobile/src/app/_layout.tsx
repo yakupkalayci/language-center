@@ -59,7 +59,7 @@ export default function RootLayout() {
           ) : (
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: semantic.bg } }}>
               <Stack.Protected guard={isAuthenticated}>
-                <Stack.Screen name="index" />
+                <Stack.Screen name="(app)" />
               </Stack.Protected>
               <Stack.Protected guard={!isAuthenticated}>
                 <Stack.Screen name="giris" />

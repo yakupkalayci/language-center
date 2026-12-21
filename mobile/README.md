@@ -44,11 +44,18 @@ Android SDK kurulu değilse Expo'nun bulut derlemesi kullanılabilir: `npx eas-c
 
 ```text
 src/
-├── api/              # axios istemcisi, token deposu (SecureStore), auth uçları
+├── api/              # axios istemcisi, token deposu, uç noktalar, TanStack Query kancaları
 ├── app/              # Expo Router ekranları (her dosya bir ekran)
-├── components/ui/    # AppText, Button, Card, Input, Badge, IconChip, Alert, SegmentedControl, Screen
+│   ├── giris.tsx     # Oturum yokken tek ekran
+│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın)
+│       └── (tabs)/   # Ana sayfa, Kelimeler, İlerleme, Oyunlar + Menü
+├── components/
+│   ├── navigation/   # Sekme düğmesi, menü çekmecesi, "yakında" ekranı
+│   └── ui/           # AppText, Button, Card, Input, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
+├── features/         # Ekrana özel bileşenler ve saf mantık (ör. home/summary.ts)
 ├── lib/              # Form kuralları (web ile ortak)
+├── navigation/       # Menü listesi: client/src/layouts/default-layout/nav/navItems.js'den
 ├── store/            # Zustand: oturum durumu
 └── theme/            # client/src/theme/tokens.js'den türetilen RN stilleri ve fontlar
 ```
@@ -60,4 +67,4 @@ src/
 - 401 alınca `src/api/client.ts` tek bir `/users/refresh` isteği atar (aynı anda gelen 401'ler onu bekler) ve isteği tekrarlar. Refresh reddedilirse oturum silinir ve giriş ekranına dönülür. Ağ hatasında oturum korunur.
 - Açılışta kayıtlı oturum varsa `/users/me` ile doğrulanır. Sunucuya ulaşılamazsa "Tekrar dene" ekranı gösterilir.
 
-Tasarım token'larının ve form kurallarının tek kaynağı web istemcisidir (`client/src/theme/tokens.js`, `client/src/common/constants/`). Metro bu klasörleri izler (`metro.config.js`), değerler kopyalanmaz. Kurallar için [DESIGN.md](../DESIGN.md) dosyasına bak.
+Tasarım token'larının, form kurallarının ve menü listesinin tek kaynağı web istemcisidir (`client/src/theme/tokens.js`, `client/src/common/constants/`, `client/src/layouts/default-layout/nav/navItems.js`). Menü adresleri mobil rotalarla aynıdır; yalnızca web'deki `/panel` mobilde `/` olur. Metro bu klasörleri izler (`metro.config.js`), değerler kopyalanmaz. Kurallar için [DESIGN.md](../DESIGN.md) dosyasına bak.

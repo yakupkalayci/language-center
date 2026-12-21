@@ -36,6 +36,8 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   style?: ViewStyle;
+  // Varyantın yazı rengini ezer (ör. web'deki kırmızı yazılı "Çıkış yap" outline düğmesi).
+  textColor?: string;
 };
 
 export function Button({
@@ -48,9 +50,11 @@ export function Button({
   leftIcon,
   rightIcon,
   style,
+  textColor,
   ...rest
 }: Props) {
   const v = VARIANTS[variant];
+  const color = textColor ?? v.color;
   const s = SIZES[size];
   const isDisabled = disabled || loading;
 
@@ -76,11 +80,11 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={v.color} />
+        <ActivityIndicator color={color} />
       ) : (
         <View style={styles.content}>
           {leftIcon}
-          <AppText style={[styles.label, { color: v.color, fontSize: s.fontSize }]} numberOfLines={1}>
+          <AppText style={[styles.label, { color, fontSize: s.fontSize }]} numberOfLines={1}>
             {title}
           </AppText>
           {rightIcon}
