@@ -175,7 +175,7 @@ Open `http://localhost:3001`. The backend only accepts users whose `role` array 
 | 3 | Tabs, menu sheet, home screen | Done |
 | 4 | Word lists, search, add and edit | Done |
 | 5 | Daily review, learned words and chart | Done |
-| 6 | The five word games | Pending |
+| 6 | The five word games | Done |
 | 7 | Leaderboard, packs, media, settings, profile, release prep | Pending |
 
 ## Available scripts

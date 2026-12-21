@@ -23,6 +23,8 @@ export default function AppLayout() {
         <Stack.Screen key={item.href} name={item.href.slice(1)} options={{ title: item.label }} />
       ))}
       <Stack.Screen name="gunluk-tekrar" options={{ title: 'Günlük tekrar' }} />
+      {/* Başlığı oyun ekranı belirler (oyunun adı). */}
+      <Stack.Screen name="oyun/[id]" options={{ title: 'Oyun' }} />
       {/* iOS'ta alttan açılan sayfa; başlığı ekran kendisi belirler (ekle / güncelle). */}
       <Stack.Screen name="kelime-formu" options={{ presentation: 'modal', title: 'Kelime ekle' }} />
     </Stack>

@@ -47,13 +47,15 @@ src/
 ├── api/              # axios istemcisi, token deposu, uç noktalar, TanStack Query kancaları
 ├── app/              # Expo Router ekranları (her dosya bir ekran)
 │   ├── giris.tsx     # Oturum yokken tek ekran
-│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın), kelime-formu (modal)
+│   └── (app)/        # Oturum açıkken: menüden açılan sayfalar (yığın), kelime-formu (modal), oyun/[id]
 │       └── (tabs)/   # Ana sayfa, Kelimeler, İlerleme, Oyunlar + Menü
 ├── components/
 │   ├── navigation/   # Sekme düğmesi, menü çekmecesi, "yakında" ekranı
 │   └── ui/           # AppText, Button, Card, Input, SearchField, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
 ├── features/         # Ekrana özel bileşenler ve saf mantık
+│   ├── games/        # Beş kelime oyunu, ortak kurulum/ilerleme/sonuç ekranları, oyun mantığı (karıştırma ve
+│   │                 # cevap karşılaştırma client/src'den)
 │   ├── home/         # Ana sayfa kartları, selamlama/özet hesapları
 │   ├── learned/      # Öğrendiklerim: aralık seçimi, günlük çubuk grafik (View ile), öğrenilmedi işaretleme
 │   ├── review/       # Günlük tekrar: kelime kartı, Biliyorum / Tekrar göster, bitiş özeti
