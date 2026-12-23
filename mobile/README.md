@@ -32,6 +32,19 @@ npx expo start         # Metro'yu başlatır
 
 Android SDK kurulu değilse Expo'nun bulut derlemesi (EAS) kullanılabilir.
 
+## Google ile giriş
+
+İstemci kimlikleri `.env` içinde tanımlı değilse Google düğmesi gösterilmez. Kimliklerin nasıl oluşturulacağı kök [README](../README.md#google-sign-in-optional) dosyasında.
+
+| Değişken | Değer |
+| --- | --- |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | "Web application" istemcisi (iki platformda da gerekir; sunucudaki `GOOGLE_CLIENT_IDS` ile aynı) |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | "iOS" istemcisi. `app.config.ts` bundan geri dönüş URL şemasını üretir |
+
+- Native modül içerdiği için kurulumdan ve iOS kimliği değiştikten sonra `npx expo prebuild --clean` ve yeniden derleme gerekir.
+- Android'de ayrıca imza sertifikasının SHA-1'iyle bir "Android" istemcisi oluşturulmalı; yoksa giriş `DEVELOPER_ERROR` verir. Yerel derlemenin SHA-1'i: `keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android`. EAS için: `npx eas-cli@latest credentials`.
+- EAS derlemelerinde bu değişkenleri de `eas env:create` ile tanımla.
+
 ## Bulut derlemesi (EAS)
 
 `eas.json` üç profil tanımlar:
@@ -73,6 +86,7 @@ src/
 │   └── ui/           # AppText, Button, Card, Input, SearchField, Badge, IconChip, Alert, SegmentedControl, Screen
 ├── config/env.ts     # EXPO_PUBLIC_ değişkenleri
 ├── features/         # Ekrana özel bileşenler ve saf mantık
+│   ├── auth/         # Google düğmesi, mevcut hesabı Google'a bağlama formu
 │   ├── account/      # Ayarlar, Profilim, şifre değiştirme, hesabı silme
 │   ├── games/        # Beş kelime oyunu, ortak kurulum/ilerleme/sonuç ekranları, oyun mantığı (karıştırma ve
 │   │                 # cevap karşılaştırma client/src'den)
@@ -83,7 +97,7 @@ src/
 │   ├── packs/        # Kelime paketleri ve paket kelimelerini seçme (dizi/film paketleri de kullanır)
 │   ├── review/       # Günlük tekrar: kelime kartı, Biliyorum / Tekrar göster, bitiş özeti
 │   └── words/        # Kelime listesi (arama + sonsuz kaydırma), kart, ekle/güncelle formu, seslendirme
-├── lib/              # Form kuralları (web ile ortak), useDebouncedValue
+├── lib/              # Form kuralları (web ile ortak), Google hesap seçici, useDebouncedValue
 ├── navigation/       # Menü listesi: client/src/layouts/default-layout/nav/navItems.js'den
 ├── store/            # Zustand: oturum durumu
 └── theme/            # client/src/theme/tokens.js'den türetilen RN stilleri ve fontlar

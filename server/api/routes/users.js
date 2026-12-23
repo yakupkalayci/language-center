@@ -10,6 +10,7 @@ const Response = require("../lib/Response");
 const CustomError = require("../lib/Error");
 const auth = require("../lib/auth")();
 const { sendError } = require("../lib/http");
+const { verifyGoogleCredential } = require("../lib/google");
 const { issueSession, clearSessionCookies, wantsTokensInBody } = require("../lib/session");
 
 const router = express.Router();
@@ -45,8 +46,38 @@ const checkPassword = (password) => typeof password === "string" && Enum.PASS_RE
 const isNonEmptyString = (value) => typeof value === "string" && value.trim().length > 0;
 
 const toSafeUser = (user) => {
-  const { password, ...rest } = user;
-  return rest;
+  const { password, googleId, ...rest } = user;
+  return { ...rest, hasPassword: Boolean(password) };
+};
+
+// Şifre ve Google girişinin ortak sonu: tekrar penceresi bilgisini günceller, oturumu açar.
+const openSession = async (req, res, userId) => {
+  // Bugün tekrar bekleyen kelime varsa girişte tekrar penceresi açılır.
+  const { words: pendingReviewWords } = await getDailyReview(userId);
+  const showDailyLearningWordModal = pendingReviewWords.length > 0;
+
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      settings: {
+        upsert: {
+          update: { showDailyLearningWordModal },
+          create: { dailyWordCount: 5, accentChoice: Enum.ACCENT_CHOICES.US, showDailyLearningWordModal },
+        }
+      },
+    },
+    include: {
+      settings: true
+    }
+  });
+
+  const tokens = await issueSession(res, userId);
+
+  return {
+    status: "success",
+    userData: toSafeUser(user),
+    ...(wantsTokensInBody(req) ? tokens : {}),
+  };
 };
 
 router.post("/register", limiter(10), async (req, res) => {
@@ -107,7 +138,10 @@ router.post("/register", limiter(10), async (req, res) => {
   }
 });
 
-router.post("/login", limiter(10), async (req, res) => {
+// Şifre denemeleri iki uçtan da yapılabildiği için sınır ortaktır.
+const loginLimiter = limiter(10);
+
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body || {};
 
@@ -117,36 +151,74 @@ router.post("/login", limiter(10), async (req, res) => {
 
     const user = await prisma.user.findUnique({ where: { email } });
 
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    // Yalnızca Google ile açılan hesapların şifresi yoktur.
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
       throw badRequest("Eposta veya parola hatalı.");
     }
 
-    // Bugün tekrar bekleyen kelime varsa girişte tekrar penceresi açılır.
-    const { words: pendingReviewWords } = await getDailyReview(user.id);
-    const showDailyLearningWordModal = pendingReviewWords.length > 0;
+    res.json(await openSession(req, res, user.id));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
 
-    const updateUser = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        settings: {
-          upsert: {
-            update: { showDailyLearningWordModal },
-            create: { dailyWordCount: 5, accentChoice: Enum.ACCENT_CHOICES.US, showDailyLearningWordModal },
-          }
-        },
-      },
-      include: {
-        settings: true
+// Google ile giriş / kayıt. Gövde: { credential: <Google ID token>, password? }
+// Kayıtta e-posta doğrulanmadığı için, aynı e-postayla açılmış şifreli bir hesap Google'a
+// kendiliğinden bağlanmaz: başkası bu adresle önceden hesap açmış olabilir. Bağlamak için
+// hesabın şifresi de istenir (409 + reason: GOOGLE_LINK_REQUIRED).
+router.post("/google", loginLimiter, async (req, res) => {
+  try {
+    const { credential, password } = req.body || {};
+    if (!isNonEmptyString(credential)) {
+      throw badRequest("Google kimlik bilgisi eksik.");
+    }
+
+    const google = await verifyGoogleCredential(credential);
+    let user = await prisma.user.findUnique({ where: { googleId: google.googleId } });
+    let isNewUser = false;
+
+    if (!user) {
+      const existing = await prisma.user.findFirst({
+        where: { email: { equals: google.email, mode: "insensitive" } },
+      });
+
+      if (existing) {
+        if (existing.googleId || !existing.password) {
+          throw new CustomError(
+            Enum.HTTPS_CODES.CONFLICT,
+            "Hesap bağlanamadı",
+            "Bu e-posta adresi başka bir hesapta kullanılıyor."
+          );
+        }
+        if (typeof password !== "string" || !password) {
+          throw new CustomError(
+            Enum.HTTPS_CODES.CONFLICT,
+            "Bu e-posta zaten kayıtlı",
+            "Google hesabını bağlamak için mevcut şifreni bir kez gir.",
+            "GOOGLE_LINK_REQUIRED"
+          );
+        }
+        if (!(await bcrypt.compare(password, existing.password))) {
+          throw badRequest("Şifre hatalı.");
+        }
+        user = await prisma.user.update({
+          where: { id: existing.id },
+          data: { googleId: google.googleId },
+        });
+      } else {
+        user = await prisma.user.create({
+          data: {
+            email: google.email,
+            googleId: google.googleId,
+            firstName: google.firstName.trim().slice(0, NAME_MAX_LENGTH),
+            lastName: google.lastName.trim().slice(0, NAME_MAX_LENGTH),
+          },
+        });
+        isNewUser = true;
       }
-    });
+    }
 
-    const tokens = await issueSession(res, user.id);
-
-    res.json({
-      status: "success",
-      userData: toSafeUser(updateUser),
-      ...(wantsTokensInBody(req) ? tokens : {}),
-    });
+    res.json({ ...(await openSession(req, res, user.id)), isNewUser });
   } catch (err) {
     sendError(res, err);
   }
@@ -295,7 +367,12 @@ router.patch("/update-password", limiter(), auth.authenticate(), async (req, res
   try {
     const userId = req.user.id;
     const { currentPassword, newPassword } = req.body || {};
-    if (typeof currentPassword !== "string" || !currentPassword || typeof newPassword !== "string" || !newPassword) {
+    // Google ile açılan hesabın şifresi yoksa mevcut parola istenmeden belirlenir.
+    const hasPassword = Boolean(req.user.password);
+    if (typeof newPassword !== "string" || !newPassword) {
+      throw badRequest("Yeni parola zorunludur.");
+    }
+    if (hasPassword && (typeof currentPassword !== "string" || !currentPassword)) {
       throw badRequest("Mevcut parola ve yeni parola zorunludur.");
     }
 
@@ -303,9 +380,7 @@ router.patch("/update-password", limiter(), auth.authenticate(), async (req, res
       throw badRequest("Yeni parola kriterlere uymuyor.");
     }
 
-    const isCorrectPassword = await bcrypt.compare(currentPassword, req.user.password);
-
-    if (!isCorrectPassword) {
+    if (hasPassword && !(await bcrypt.compare(currentPassword, req.user.password))) {
       throw badRequest("Mevcut parola yanlış.");
     }
 

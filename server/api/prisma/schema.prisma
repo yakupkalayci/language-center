@@ -22,7 +22,10 @@ model User {
   id            String         @id @default(cuid())
   firstName     String
   lastName      String
-  password      String
+  // Yalnızca Google ile giriş yapan hesaplarda boştur.
+  password      String?
+  // Google hesabının değişmeyen kimliği (ID token'daki "sub").
+  googleId      String?        @unique
   email         String         @unique
   role          Role[]         @default([USER])
   words         Word[]

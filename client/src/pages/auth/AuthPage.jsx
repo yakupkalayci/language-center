@@ -14,7 +14,8 @@ import useAuthStore from "../../store/auth/authStore";
 import useDailywordModalStore from "../../store/modal/dailyWordModalStore";
 import FormItem from "../../components/form-elements/FormItem";
 import Input from "../../components/form-elements/Input";
-import { login, signup } from "../../services/auth";
+import GoogleSignInButton from "../../components/google-sign-in/GoogleSignInButton";
+import { googleLogin, login, signup } from "../../services/auth";
 import { FORM_RULES } from "../../common/constants/form/formRules";
 
 function AuthPage() {
@@ -23,6 +24,9 @@ function AuthPage() {
   const { userData, setUserData } = useAuthStore();
   const { open } = useDailywordModalStore();
   const [formType, setFormType] = useState();
+
+  // Google e-postası şifreli bir hesaba aitse dolu olur: bağlamak için şifre istenir.
+  const [linkCredential, setLinkCredential] = useState(null);
 
   const toast = useToast();
 
@@ -33,20 +37,50 @@ function AuthPage() {
     reset,
   } = useForm();
 
+  const finishLogin = (user) => {
+    // server sets access_token cookie and refresh_token cookie; store only user data
+    setUserData(user);
+    // navigate immediately (also handled by userData effect)
+    const from = location.state?.from || "/panel";
+    navigate(from, { replace: true });
+    if (user?.settings?.showDailyLearningWordModal) {
+      open();
+    }
+  };
+
+  const handleGoogle = async (credential, password) => {
+    try {
+      const response = await googleLogin({ credential, password });
+      finishLogin(response.data.userData);
+    } catch (err) {
+      const error = err.response?.data?.error;
+      if (error?.reason === "GOOGLE_LINK_REQUIRED") {
+        reset();
+        setLinkCredential(credential);
+        return;
+      }
+      // Google kimliği bağlama sırasında geçersizleştiyse (ör. süresi doldu) baştan başlanır.
+      if (err.response?.status === 401) setLinkCredential(null);
+      toast({
+        title: error?.title || "Hata",
+        description: error?.description || "Bir hata oluştu.",
+        status: "error",
+      });
+    }
+  };
+
+  const cancelLink = () => {
+    reset();
+    setLinkCredential(null);
+  };
+
   const handleLogin = async (data) => {
     try {
       const response = await login(data);
       const res = await response.data;
 
       if (res.status === 'success') {
-        // server sets access_token cookie and refresh_token cookie; store only user data
-        setUserData(res.userData);
-        // navigate immediately (also handled by userData effect)
-        const from = location.state?.from || "/panel";
-        navigate(from, { replace: true });        
-        if (res.userData?.settings?.showDailyLearningWordModal) {
-          open();
-        }
+        finishLogin(res.userData);
       } else if (res.status === 'error') {
         const error = new Error(res.data.error.description);
         error.title = res.data.error.title;
@@ -114,6 +148,55 @@ function AuthPage() {
   };
 
   const isLogin = formType === "login";
+
+  if (linkCredential) {
+    return (
+      <Flex
+        minH={{ base: "calc(100vh - 64px)", md: "calc(100vh - 72px)" }}
+        align={{ base: "flex-start", md: "center" }}
+        justify="center"
+        px={4}
+        py={{ base: 6, md: 12 }}
+        bg="white"
+      >
+        <Box w="100%" maxW="440px">
+          <Box textAlign="center" mb={6}>
+            <Heading as="h1" fontSize={{ base: "28px", md: "32px" }}>Google hesabını bağla</Heading>
+            <Text mt={2} color="ink.500">
+              Bu e-posta adresiyle zaten bir hesabın var. Bağlamak için mevcut şifreni bir kez gir;
+              sonraki girişlerde Google yeterli olacak.
+            </Text>
+          </Box>
+          <Box
+            as="form"
+            layerStyle="card"
+            p={{ base: 5, md: 8 }}
+            boxShadow="raised"
+            onSubmit={handleSubmit((data) => handleGoogle(linkCredential, data.password))}
+            noValidate
+          >
+            <FormItem errors={errors} itemName="password">
+              <Input
+                key="link-password"
+                name="password"
+                type="password"
+                placeholder="Mevcut şifren"
+                register={register}
+                validationSchema={FORM_RULES.PASSWORD_LOGIN}
+                errors={errors}
+              />
+            </FormItem>
+            <Button type="submit" variant="primary" size="lg" w="100%" mt={2} isLoading={isSubmitting}>
+              Bağla ve giriş yap
+            </Button>
+            <Button variant="ghost" w="100%" mt={2} onClick={cancelLink}>
+              Vazgeç
+            </Button>
+          </Box>
+        </Box>
+      </Flex>
+    );
+  }
 
   return (
     <Flex
@@ -194,6 +277,7 @@ function AuthPage() {
               {isLogin ? "Giriş yap" : "Hesap oluştur"}
             </Button>
           </Box>
+          <GoogleSignInButton onCredential={handleGoogle} />
         </Box>
 
         <Text textAlign="center" mt={6} fontSize="14px" color="ink.500">

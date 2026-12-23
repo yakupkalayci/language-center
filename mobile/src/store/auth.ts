@@ -17,6 +17,7 @@ type AuthState = {
   user: User | null;
   bootstrap: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<User>;
+  signInWithGoogle: (credential: string, password?: string) => Promise<User>;
   signUp: (input: authApi.RegisterInput) => Promise<User>;
   signOut: () => Promise<void>;
   setUser: (user: Partial<User>) => void;
@@ -53,6 +54,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signIn: async (email, password) => {
     const user = await authApi.login(email, password);
+    set({ status: 'authenticated', user });
+    return user;
+  },
+
+  signInWithGoogle: async (credential, password) => {
+    const user = await authApi.loginWithGoogle(credential, password);
     set({ status: 'authenticated', user });
     return user;
   },

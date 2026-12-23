@@ -17,7 +17,8 @@ module.exports = {
         UNPROCESSIBLE_ENTITY: 422,
         TOO_MANY_REQUESTS: 429,
         INT_SERVER_ERROR: 500,
-        BAD_GATEWAY: 502
+        BAD_GATEWAY: 502,
+        SERVICE_UNAVAILABLE: 503
     },
     PASS_REGEX: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&.]{8,}$/ ,
     ACCENT_CHOICES: {

@@ -13,15 +13,24 @@ type LoginResponse = {
 
 export type RegisterInput = { firstName: string; lastName: string; email: string; password: string };
 
-export async function login(email: string, password: string): Promise<User> {
-  const res = await api.post<LoginResponse>('/users/login', { email: email.trim(), password });
-  const { userData, accessToken, refreshToken } = res.data;
+async function saveSession({ userData, accessToken, refreshToken }: LoginResponse): Promise<User> {
   if (!accessToken || !refreshToken) {
     // Sunucu X-Client-Type başlığını tanımıyorsa token gövdede gelmez.
     throw new Error('Sunucu mobil oturum token’larını döndürmedi.');
   }
   await tokenStore.save({ accessToken, refreshToken });
   return userData;
+}
+
+export async function login(email: string, password: string): Promise<User> {
+  const res = await api.post<LoginResponse>('/users/login', { email: email.trim(), password });
+  return saveSession(res.data);
+}
+
+// Hesap yoksa sunucu açar. password yalnızca aynı e-postalı mevcut hesabı bağlarken gönderilir.
+export async function loginWithGoogle(credential: string, password?: string): Promise<User> {
+  const res = await api.post<LoginResponse>('/users/google', { credential, password });
+  return saveSession(res.data);
 }
 
 // Kayıt oturum açmaz (web ile aynı): ardından login çağrılır.
@@ -61,7 +70,8 @@ export async function updateProfile(input: ProfileInput): Promise<User> {
   return res.data.data.user;
 }
 
-export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+// Şifresi olmayan (Google) hesapta mevcut şifre gönderilmez.
+export async function changePassword(currentPassword: string | undefined, newPassword: string): Promise<void> {
   await api.patch('/users/update-password', { currentPassword, newPassword });
 }
 

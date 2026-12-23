@@ -7,7 +7,7 @@ My Language Center is a Turkish-language vocabulary learning platform for collec
 ### Learner application
 
 - Public landing page with product information and a rate-limited contact form.
-- Account registration, login, logout, profile editing, password changes, and account deletion.
+- Account registration, login, Google sign-in, logout, profile editing, password changes, and account deletion.
 - Cookie-based sessions with short-lived JWT access tokens and rotating refresh tokens.
 - Personal vocabulary CRUD with:
   - word and part of speech (`NOUN`, `VERB`, `ADJECTIVE`, or `ADVERB`)
@@ -108,6 +108,8 @@ BCRYPT_SALT_ROUNDS=10
 CORS_ORIGINS=http://localhost:5173,http://localhost:3001
 PORT=3000
 NODE_ENV=development
+# Optional: enables Google sign-in (see below)
+GOOGLE_CLIENT_IDS=
 ```
 
 Durations are in seconds. `TOKEN_EXPIRE_TIME`, `REFRESH_TOKEN_EXPIRE_TIME`, and `BCRYPT_SALT_ROUNDS` are optional and default to 15 minutes, 7 days, and 10 rounds respectively. `CORS_ORIGINS` must be present because the server reads it at startup; use a comma-separated list without spaces.
@@ -140,6 +142,18 @@ VITE_API_URL=http://localhost:3000/api
 ```
 
 Vite serves the app at `http://localhost:5173` by default. API requests use `withCredentials: true`, so the client origin must also appear in the API's `CORS_ORIGINS`.
+
+#### Google sign-in (optional)
+
+Google sign-in stays hidden until client IDs are configured. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), configure the OAuth consent screen and create these OAuth client IDs in one project:
+
+| Client type | Settings | Used in |
+| --- | --- | --- |
+| Web application | Authorized JavaScript origins: `http://localhost`, `http://localhost:5173`, and the production origin | `GOOGLE_CLIENT_IDS` (API), `VITE_GOOGLE_CLIENT_ID` (client), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (mobile) |
+| iOS | Bundle ID `com.mylanguagecenter.app` | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (mobile) |
+| Android | Package `com.mylanguagecenter.app` and the signing certificate's SHA-1 (one client per certificate: debug, EAS, Play App Signing) | Not referenced in code, but must exist |
+
+Client IDs are public; no client secret is needed.
 
 ### 4. Configure and start the admin dashboard
 
@@ -208,8 +222,10 @@ No automated test suite is currently configured.
 | `TOKEN_EXPIRE_TIME` | API | No | Access-token lifetime in seconds; defaults to `900` |
 | `REFRESH_TOKEN_EXPIRE_TIME` | API | No | Refresh-token lifetime in seconds; defaults to `604800` |
 | `BCRYPT_SALT_ROUNDS` | API | No | Password hashing cost; defaults to `10` |
+| `GOOGLE_CLIENT_IDS` | API | No | Comma-separated OAuth client IDs accepted as the Google ID token audience; Google sign-in returns `503` when empty |
 | `TRUST_PROXY` | API | No | Express `trust proxy` value (e.g. `1`) when the API runs behind a reverse proxy, so rate limiting sees real client IPs |
 | `VITE_API_URL` | Client | Yes | Complete API base URL, including `/api` |
+| `VITE_GOOGLE_CLIENT_ID` | Client | No | OAuth web client ID; the Google button is hidden when empty. Embedded at build time |
 | `NEXT_PUBLIC_API_BASE_URL` | Dashboard | Yes | Complete Express API base URL, including `/api` |
 
 Never commit real secrets or production connection strings. The repository ignores `.env` files; keep only placeholder values in `.env.example` files.
@@ -217,13 +233,16 @@ Never commit real secrets or production connection strings. The repository ignor
 ## Authentication and security
 
 - Passwords are hashed with bcrypt.
+- Google sign-in sends the Google ID token to `/users/google`, which verifies its signature, expiry, issuer, and audience and requires a verified email. Accounts are matched by Google's stable `sub`, not by email.
+- Registration does not verify email ownership, so a Google login never silently links to an existing password account with the same email: the API answers `409` with `reason: "GOOGLE_LINK_REQUIRED"` and links only after that account's password is supplied once.
+- Accounts created through Google have no password (`hasPassword: false`) and can set one from the profile page.
 - Access and refresh JWTs are stored in `httpOnly` cookies named `access_token` and `refresh_token`.
 - Protected API endpoints also accept a bearer access token through `Authorization: Bearer <token>`.
-- Mobile clients send `X-Client-Type: mobile` on `/users/login` and `/users/refresh`; the response then also contains `accessToken`, `refreshToken`, and `accessTokenExpiresIn` (seconds) in the body. Send the access token as a bearer token and refresh with `body.refresh_token`. Browser requests without the header keep tokens in `httpOnly` cookies only.
+- Mobile clients send `X-Client-Type: mobile` on `/users/login`, `/users/google`, and `/users/refresh`; the response then also contains `accessToken`, `refreshToken`, and `accessTokenExpiresIn` (seconds) in the body. Send the access token as a bearer token and refresh with `body.refresh_token`. Browser requests without the header keep tokens in `httpOnly` cookies only.
 - Cookies use `SameSite=Lax`; `Secure` is enabled in production.
 - Refresh tokens are persisted in PostgreSQL, rotated on refresh, and revoked on logout. Reuse of a revoked token revokes all refresh tokens for that user, unless the user rotated a token within the last 30 seconds (treated as a concurrent refresh and only that request is rejected).
 - Passport JWT middleware loads the current user from the database for every authenticated request.
-- Login, registration, contact submission, and account-setting operations use IP-based rate limiting. Login, registration, and contact submission are limited to 10 requests per 15 minutes; the general limiter defaults to 100 per 15 minutes.
+- Login, registration, contact submission, and account-setting operations use IP-based rate limiting. Login (password and Google share one limit), registration, and contact submission are limited to 10 requests per 15 minutes; the general limiter defaults to 100 per 15 minutes.
 - The contact payload is validated with Zod.
 - The learner client's nginx sends a Content-Security-Policy and other security headers (`client/nginx.conf`). Update its `connect-src`/`script-src` when the API or analytics domain changes; inline scripts are not allowed.
 - The dashboard sends anti-framing headers (`dashboard/next.config.ts`); its proxy route handlers validate IDs and never expose tokens to browser JavaScript. User deletion uses `DELETE`.
@@ -248,11 +267,12 @@ All paths below are relative to `/api`. Unless marked **Public**, an endpoint re
 | --- | --- | --- | --- |
 | `POST` | `/users/register` | Public | Register a user and create default settings |
 | `POST` | `/users/login` | Public | Authenticate and set access/refresh cookies |
+| `POST` | `/users/google` | Public | Sign in or register with a Google ID token (`credential`); `password` links an existing account |
 | `POST` | `/users/refresh` | Refresh cookie/token | Rotate refresh token and issue a new access token |
 | `POST` | `/users/logout` | Public | Revoke the supplied refresh token and clear cookies |
 | `GET` | `/users/me` | User | Return the authenticated user |
 | `PATCH` | `/users/update-profile` | User | Update first name, last name, or email |
-| `PATCH` | `/users/update-password` | User | Validate current password and set a new password |
+| `PATCH` | `/users/update-password` | User | Validate current password and set a new password (`currentPassword` is not needed if the account has none) |
 | `PUT` | `/users/update-settings` | User | Update `dailyWordCount`, `accentChoice`, and `showOnLeaderboard` |
 | `DELETE` | `/users/delete/:userId` | User | Delete the caller's own account (`:userId` must be the caller) |
 
@@ -331,7 +351,7 @@ Most API handlers return a response envelope with a `status` field and a `data` 
 
 | Model | Purpose | Important constraints |
 | --- | --- | --- |
-| `User` | Account, profile, and role data | Unique email; one-to-many ownership; `USER`/`ADMIN` role array |
+| `User` | Account, profile, and role data | Unique email; unique optional `googleId`; optional password; one-to-many ownership; `USER`/`ADMIN` role array |
 | `Settings` | Learning and speech preferences | One-to-one with user; default accent `EN_US` |
 | `Word` | User vocabulary item | Unique `(word, userId)`; indexed by user |
 | `LearnedWord` | Learned state and timestamp | Unique `(userId, wordId)` |

@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, refreshSession } from "./api";
 import { ENDPOINTS } from "./constant";
 import { trackEvent } from "../utils/analytics";
 
@@ -6,6 +6,13 @@ export async function login(data) {
     const url = ENDPOINTS.AUTH.LOGIN;
     const res = await api('POST', url, data);
     trackEvent('login');
+    return res;
+}
+
+// credential: Google ID token'ı. password yalnızca aynı e-postalı mevcut hesabı bağlarken gönderilir.
+export async function googleLogin({ credential, password }) {
+    const res = await api('POST', ENDPOINTS.AUTH.GOOGLE, { credential, password });
+    trackEvent(res.data.isNewUser ? 'sign_up' : 'login', { method: 'google' });
     return res;
 }
 
@@ -32,8 +39,9 @@ export async function changePassword(data) {
 }
 
 export async function refreshToken() {
-    const url = ENDPOINTS.AUTH.REFRESH_TOKEN;
-    return api('POST', url);
+    // Süren bir yenileme varsa onu bekler: aynı token'la iki istek yarışırsa biri reddedilip
+    // oturumu kapatırdı (ör. StrictMode'da iki kez çalışan AuthInitializer).
+    return refreshSession();
 }
 
 export async function logout() {

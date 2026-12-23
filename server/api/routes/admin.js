@@ -55,7 +55,8 @@ router.post("/login", limiter(10), async (req, res) => {
 
         const user = await prisma.user.findUnique({ where: { email } });
 
-        if (!user || !user.role.includes(Enum.ROLES.ADMIN)) {
+        // Google ile açılan hesapların şifresi olmayabilir.
+        if (!user || !user.password || !user.role.includes(Enum.ROLES.ADMIN)) {
             throw invalid();
         }
 
