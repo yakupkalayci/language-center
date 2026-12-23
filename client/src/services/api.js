@@ -17,10 +17,10 @@ baseApi.interceptors.request.use((config) => {
 // Access token 15 dakikada bir doluyor. 401 alınca refresh token ile bir kez yenileyip
 // isteği tekrarla. Aynı anda gelen 401'ler tek bir yenileme isteğini bekler: paralel
 // yenileme, sunucuda token yeniden kullanımı (çalınma) gibi görünür.
-const AUTH_PATHS = ["/users/login", "/users/register", "/users/refresh", "/users/logout"];
+const AUTH_PATHS = ["/users/login", "/users/google", "/users/register", "/users/refresh", "/users/logout"];
 let refreshPromise = null;
 
-const refreshSession = () => {
+export const refreshSession = () => {
   if (!refreshPromise) {
     refreshPromise = baseApi
       .post("/users/refresh")

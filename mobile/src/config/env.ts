@@ -7,6 +7,9 @@ if (!apiUrl && __DEV__) {
 }
 
 export const env = {
+  // Google OAuth istemci kimlikleri (gizli değildir). Boşsa Google ile giriş düğmesi gösterilmez.
+  googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || undefined,
+  googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || undefined,
   // Varsayılan: iOS Simulator için yerel API. Gerçek cihazda bilgisayarın yerel ağ IP'sini kullanın.
   apiUrl: (apiUrl || 'http://localhost:3000/api').replace(/\/+$/, ''),
 };

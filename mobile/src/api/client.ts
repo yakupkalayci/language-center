@@ -20,7 +20,7 @@ export const api = axios.create({
 });
 
 // Bu yollarda 401 "oturum bitti" anlamına gelmez; yenileme denenmez.
-const AUTH_PATHS = ['/users/login', '/users/register', '/users/refresh', '/users/logout'];
+const AUTH_PATHS = ['/users/login', '/users/google', '/users/register', '/users/refresh', '/users/logout'];
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 

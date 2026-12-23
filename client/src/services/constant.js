@@ -1,11 +1,11 @@
 export const ENDPOINTS = {
     AUTH: {
         LOGIN: "/users/login",
+        GOOGLE: "/users/google",
         REGISTER: "/users/register",
         DELETE_ACCOUNT: "/users/delete",
         UPDATE_PROFILE: "/users/update-profile",
         CHANGE_PASSWORD: "/users/update-password",
-        REFRESH_TOKEN: "/users/refresh",
         LOGOUT: "/users/logout",
         UPDATE_SETTINGS: "/users/update-settings"
     },

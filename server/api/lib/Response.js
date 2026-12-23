@@ -22,6 +22,7 @@ class Response {
         error: {
           title: error.message,
           description: error.description,
+          ...(error.reason ? { reason: error.reason } : {}),
         },
       };
     }

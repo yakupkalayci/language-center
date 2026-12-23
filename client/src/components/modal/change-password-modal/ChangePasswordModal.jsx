@@ -15,8 +15,10 @@ import FormItem from "../../form-elements/FormItem";
 import Label from "../../form-elements/Label";
 import { FORM_RULES } from "../../../common/constants/form/formRules";
 import { changePassword } from "../../../services/auth";
+import useAuthStore from "../../../store/auth/authStore";
 
-export default function ChangePasswordModal({ isOpen, onClose }) {
+export default function ChangePasswordModal({ isOpen, onClose, hasPassword = true }) {
+    const setUserData = useAuthStore((s) => s.setUserData);
     const toast = useToast();
 
     const {
@@ -34,6 +36,7 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
             },
             success: (res) => {
                 handleClose();
+                setUserData({ hasPassword: true });
                 return {
                     title: res?.data?.data?.title,
                     description: res?.data?.data?.message
@@ -55,19 +58,21 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
         <Modal isOpen={isOpen} onClose={handleClose} isCentered>
             <ModalOverlay />
             <ModalContent>
-                <ModalHeader>Parola Değiştir</ModalHeader>
+                <ModalHeader>{hasPassword ? "Parola Değiştir" : "Parola Belirle"}</ModalHeader>
                 <ModalBody>
                     <Flex as="form" direction="column" gap="16px">
-                        <FormItem errors={errors} itemName="currentPassword">
-                            <Label label="Mevcut Parola" />
-                            <Input
-                                name="currentPassword"
-                                type="password"
-                                register={register}
-                                errors={errors}
-                                validationSchema={FORM_RULES.PASSWORD_REGISTER}
-                            />
-                        </FormItem>
+                        {hasPassword && (
+                            <FormItem errors={errors} itemName="currentPassword">
+                                <Label label="Mevcut Parola" />
+                                <Input
+                                    name="currentPassword"
+                                    type="password"
+                                    register={register}
+                                    errors={errors}
+                                    validationSchema={FORM_RULES.PASSWORD_REGISTER}
+                                />
+                            </FormItem>
+                        )}
 
                         <FormItem errors={errors} itemName="newPassword">
                             <Label label="Yeni Parola" />
@@ -90,7 +95,7 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
                         variant="primary"
                         onClick={handleSubmit(onSubmit)}
                     >
-                        Güncelle
+                        {hasPassword ? "Güncelle" : "Kaydet"}
                     </Button>
                 </ModalFooter>
             </ModalContent>

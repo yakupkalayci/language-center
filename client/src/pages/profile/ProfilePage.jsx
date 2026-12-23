@@ -22,6 +22,8 @@ function ProfilePage() {
 
   // variables
   const navigate = useNavigate();
+  // Yalnızca Google ile giriş yapan hesabın şifresi yoktur.
+  const hasPassword = userData?.hasPassword !== false;
   const toast = useToast();
 
   // methods
@@ -207,10 +209,13 @@ function ProfilePage() {
       <Flex layerStyle="card" mt={4} p={{ base: 5, md: 6 }} direction={{ base: "column", sm: "row" }} justify="space-between" align={{ sm: "center" }} gap={3}>
         <Box>
           <Text fontWeight={700}>Şifre</Text>
-          <Text fontSize="14px" color="ink.500">Hesabının güvenliği için şifreni düzenli olarak değiştir.</Text>
+          <Text fontSize="14px" color="ink.500">{hasPassword
+              ? "Hesabının güvenliği için şifreni düzenli olarak değiştir."
+              : "Google ile giriş yapıyorsun. E-postanla da girebilmek için şifre belirleyebilirsin."}
+          </Text>
         </Box>
         <Button variant="outline" onClick={() => setIsPasswordModalOpen(true)} flexShrink={0}>
-          Şifreyi değiştir
+          {hasPassword ? "Şifreyi değiştir" : "Şifre belirle"}
         </Button>
       </Flex>
       <Flex mt={4} p={{ base: 5, md: 6 }} borderRadius="20px" border="1px solid" borderColor="danger.50" bg="white" direction={{ base: "column", sm: "row" }} justify="space-between" align={{ sm: "center" }} gap={3}>
@@ -224,6 +229,7 @@ function ProfilePage() {
       </Flex>
       <ChangePasswordModal 
         isOpen={isPasswordModalOpen}
+        hasPassword={hasPassword}
         onClose={() => setIsPasswordModalOpen(false)}
       />
     </Container>

@@ -17,6 +17,8 @@ export function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const clearSession = useAuthStore((s) => s.clearSession);
+  // Yalnızca Google ile giriş yapan hesabın şifresi yoktur.
+  const hasPassword = user?.hasPassword !== false;
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [serverError, setServerError] = useState<ApiErrorMessage | null>(null);
@@ -147,10 +149,16 @@ export function ProfileScreen() {
         <View style={styles.text}>
           <AppText variant="bodyStrong">Şifre</AppText>
           <AppText variant="small" color={palette.ink[500]}>
-            Hesabının güvenliği için şifreni düzenli olarak değiştir.
+            {hasPassword
+              ? 'Hesabının güvenliği için şifreni düzenli olarak değiştir.'
+              : 'Google ile giriş yapıyorsun. E-postanla da girebilmek için şifre belirleyebilirsin.'}
           </AppText>
         </View>
-        <Button title="Şifreyi değiştir" variant="outline" onPress={() => router.push('/sifre-degistir')} />
+        <Button
+          title={hasPassword ? 'Şifreyi değiştir' : 'Şifre belirle'}
+          variant="outline"
+          onPress={() => router.push('/sifre-degistir')}
+        />
       </Card>
 
       <Card style={[styles.row, styles.danger]}>

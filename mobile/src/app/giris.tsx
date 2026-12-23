@@ -1,10 +1,14 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { AxiosError } from 'axios';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { getErrorMessage, type ApiErrorMessage } from '@/api/errors';
+import { getErrorMessage, getErrorReason, type ApiErrorMessage } from '@/api/errors';
 import { Alert, AppText, Button, Card, IconChip, Input, Screen, SegmentedControl } from '@/components/ui';
+import { GoogleLinkForm } from '@/features/auth/GoogleLinkForm';
+import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton';
+import { isGoogleSignInAvailable, requestGoogleCredential } from '@/lib/google';
 import { rules } from '@/lib/validation';
 import { useAuthStore } from '@/store/auth';
 import { palette, spacing } from '@/theme';
@@ -19,6 +23,10 @@ export default function AuthScreen() {
   const [mode, setMode] = useState<Mode>('login');
   const [serverError, setServerError] = useState<ApiErrorMessage | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  // Google e-postası şifreli bir hesaba aitse dolu olur: bağlamak için şifre istenir.
+  const [linkCredential, setLinkCredential] = useState<string | null>(null);
+  const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const signIn = useAuthStore((s) => s.signIn);
   const signUp = useAuthStore((s) => s.signUp);
 
@@ -55,6 +63,51 @@ export default function AuthScreen() {
       setServerError(getErrorMessage(err));
     }
   });
+
+  const onGoogle = async () => {
+    setServerError(null);
+    setGoogleLoading(true);
+    let credential: string | null = null;
+    try {
+      credential = await requestGoogleCredential();
+      if (credential) await signInWithGoogle(credential);
+    } catch (err) {
+      if (getErrorReason(err) === 'GOOGLE_LINK_REQUIRED') setLinkCredential(credential);
+      else setServerError(getErrorMessage(err));
+    }
+    setGoogleLoading(false);
+  };
+
+  const cancelLink = () => {
+    setServerError(null);
+    setLinkCredential(null);
+  };
+
+  const onLink = async (password: string) => {
+    if (!linkCredential) return;
+    setServerError(null);
+    try {
+      await signInWithGoogle(linkCredential, password);
+    } catch (err) {
+      setServerError(getErrorMessage(err));
+      // Google kimliğinin süresi dolduysa şifre yeterli olmaz: baştan başlanır.
+      if (err instanceof AxiosError && err.response?.status === 401) setLinkCredential(null);
+    }
+  };
+
+  if (linkCredential) {
+    return (
+      <Screen scroll edges={['top', 'bottom']}>
+        <View style={styles.header}>
+          <IconChip name="link" size={56} />
+          <AppText variant="pageTitle" align="center">
+            Google hesabını bağla
+          </AppText>
+        </View>
+        <GoogleLinkForm error={serverError} onSubmit={onLink} onCancel={cancelLink} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll edges={['top', 'bottom']}>
@@ -199,8 +252,13 @@ export default function AuthScreen() {
           size="lg"
           fullWidth
           loading={isSubmitting}
+          disabled={googleLoading}
           onPress={() => onSubmit()}
         />
+
+        {isGoogleSignInAvailable && (
+          <GoogleSignInButton loading={googleLoading} disabled={isSubmitting} onPress={onGoogle} />
+        )}
       </Card>
 
       <View style={styles.footer}>

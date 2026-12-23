@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert as NativeAlert, Pressable, StyleSheet } from 'react-native';
@@ -8,12 +8,16 @@ import { changePassword } from '@/api/auth';
 import { getErrorMessage, type ApiErrorMessage } from '@/api/errors';
 import { Alert, Button, Input, Screen } from '@/components/ui';
 import { rules } from '@/lib/validation';
+import { useAuthStore } from '@/store/auth';
 import { palette } from '@/theme';
 
 type Values = { currentPassword: string; newPassword: string };
 
 // Web'deki ChangePasswordModal: mevcut ve yeni şifre.
 export function ChangePasswordScreen() {
+  // Google ile açılan hesapta şifre yoktur: yalnızca yeni şifre belirlenir.
+  const hasPassword = useAuthStore((s) => s.user?.hasPassword !== false);
+  const setUser = useAuthStore((s) => s.setUser);
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState<ApiErrorMessage | null>(null);
@@ -27,9 +31,13 @@ export function ChangePasswordScreen() {
     setServerError(null);
     setSaving(true);
     try {
-      await changePassword(values.currentPassword, values.newPassword);
+      await changePassword(hasPassword ? values.currentPassword : undefined, values.newPassword);
+      setUser({ hasPassword: true });
       router.back();
-      NativeAlert.alert('Şifre güncellendi', 'Şifren başarıyla değiştirildi.');
+      NativeAlert.alert(
+        hasPassword ? 'Şifre güncellendi' : 'Şifre belirlendi',
+        hasPassword ? 'Şifren başarıyla değiştirildi.' : 'Artık e-posta ve şifrenle de giriş yapabilirsin.',
+      );
     } catch (err) {
       setServerError(getErrorMessage(err));
       setSaving(false);
@@ -50,27 +58,30 @@ export function ChangePasswordScreen() {
 
   return (
     <Screen scroll edges={[]}>
+      <Stack.Screen options={{ title: hasPassword ? 'Şifreyi değiştir' : 'Şifre belirle' }} />
       {serverError ? <Alert title={serverError.title} description={serverError.description} /> : null}
-      <Controller
-        control={control}
-        name="currentPassword"
-        rules={rules.passwordLogin}
-        render={({ field }) => (
-          <Input
-            label="Mevcut şifre"
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={errors.currentPassword?.message}
-            secureTextEntry={!show}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="current-password"
-            textContentType="password"
-            rightElement={eye}
-          />
-        )}
-      />
+      {hasPassword && (
+        <Controller
+          control={control}
+          name="currentPassword"
+          rules={rules.passwordLogin}
+          render={({ field }) => (
+            <Input
+              label="Mevcut şifre"
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.currentPassword?.message}
+              secureTextEntry={!show}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              rightElement={eye}
+            />
+          )}
+        />
+      )}
       <Controller
         control={control}
         name="newPassword"
@@ -82,6 +93,7 @@ export function ChangePasswordScreen() {
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             error={errors.newPassword?.message}
+            rightElement={hasPassword ? undefined : eye}
             hint="En az 8 karakter; büyük harf, küçük harf, rakam ve özel karakter (@$!%*?&)."
             secureTextEntry={!show}
             autoCapitalize="none"
@@ -92,7 +104,7 @@ export function ChangePasswordScreen() {
           />
         )}
       />
-      <Button title="Güncelle" variant="primary" size="lg" loading={saving} onPress={() => handleSubmit(submit)()} />
+      <Button title={hasPassword ? 'Güncelle' : 'Şifreyi belirle'} variant="primary" size="lg" loading={saving} onPress={() => handleSubmit(submit)()} />
     </Screen>
   );
 }

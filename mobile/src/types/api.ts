@@ -14,6 +14,8 @@ export type User = {
   lastName: string;
   role: string[];
   settings: UserSettings | null;
+  // Yalnızca Google ile giriş yapan hesapta false.
+  hasPassword?: boolean;
 };
 
 export type SuccessResponse<T> = { status: 'success'; data: T };
